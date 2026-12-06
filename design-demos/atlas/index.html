@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新版学情诊断 · 思跃培优</title>
+<meta name="description" content="选学科、学期和教材版本，挑出这次要考的知识点，答完自动生成诊断报告：找到薄弱根因，给出按学习顺序排好的补学路径。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.5%206.5h8l6%206v13h-14z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%20d%3D%22M17.5%206.5v6h6%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M11.5%2019h4.5v1.2h-4.5zM11.5%2022h7v1.2h-7z%22%2F%3E%3C%2Fsvg%3E">
+
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/wizard.css">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="assets/page-nav.css?v=43">
+<script defer src="assets/page-nav.js"></script>
+<link rel="stylesheet" href="assets/report-insights.css">
+<link rel="stylesheet" href="assets/report-dimensions.css">
+<link rel="stylesheet" href="assets/report-practice.css">
+<link rel="stylesheet" href="assets/report-school-exams.css">
+<link rel="stylesheet" href="v2/layout.css">
+<link rel="stylesheet" href="v2/bank.css">
+<link rel="stylesheet" href="design-demos/common.css">
+<link rel="stylesheet" href="design-demos/atlas/theme.css">
+<script defer src="design-demos/navigation.js"></script>
+</head>
+<body class="edition-two">
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+    <a id="page-back" href="design-demos/" aria-label="返回" title="返回">
+      <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#back"></use></svg>
+    </a>
+    <a id="page-home" href="design-demos/atlas/" aria-label="首页" title="首页">
+      <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#home"></use></svg>
+    </a>
+  </div>
+  </nav>
+</header>
+<script src="assets/global-nav.js"></script>
+<script src="assets/question-search.js"></script>
+<script src="assets/search-actions.js"></script>
+<script src="assets/vendor/katex.min.js"></script>
+<script src="assets/question-math.js"></script>
+<script src="assets/question-preview.js"></script>
+<script src="explore/search.js"></script>
+<script src="v2/bank.js"></script>
+
+<main class="shell">
+  <section class="intro" aria-labelledby="intro-title">
+    <div class="intro-copy">
+      <h1 id="intro-title">学情诊断</h1>
+      <p>沿先修和后续知识，找到学生需要补习的起点。</p>
+      <a class="sample-link" href="design-demos/atlas/sample.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h8l4 4V21H5V3.5h2zm7 0v5h5M8.5 12h7m-7 4h5"/></svg>查看示例报告</a>
+    </div>
+    <div class="intro-map" role="group" aria-label="相反数的前后知识关系">
+      <div class="map-labels"><span>先修知识</span><span>当前知识点</span><span>后续应用</span></div><div class="map-field">
+        <svg class="map-lines" viewBox="0 0 440 177" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M45 89H210M210 89C260 89 258 40 302 40H370M210 89C260 89 258 138 302 138H370"/>
+          <circle cx="136" cy="89" r="2.8"/><circle cx="276" cy="51" r="2.8"/><circle cx="276" cy="127" r="2.8"/>
+        </svg>
+        <a class="map-node from" href="explore/#cnm_005" aria-label="查看先修知识：在数轴上表示有理数"><span class="pin"></span>数轴上的有理数</a>
+        <a class="map-node current" href="explore/#cnm_006" aria-label="在图谱中查看相反数"><span class="pin"></span>相反数</a>
+        <a class="map-node next-a" href="explore/#cnm_007" aria-label="查看后续知识：绝对值的概念与几何意义"><span class="pin"></span>绝对值的意义</a>
+        <a class="map-node next-b" href="explore/#cnm_008" aria-label="查看后续知识：绝对值的化简与计算"><span class="pin"></span>绝对值的计算</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="view" aria-live="polite">
+    <div class="boot"><div class="spinner"></div><p>正在加载知识点…</p></div>
+  </section>
+</main>
+
+
+<div class="overlay" id="overlay" role="status" hidden>
+  <div class="overlay-card">
+    <div class="spinner"></div>
+    <p id="overlay-text">加载中…</p>
+  </div>
+</div>
+
+<script src="diagnose/engine.js"></script>
+<script src="assets/wrongbook.js"></script>
+<script src="assets/wizard-session.js"></script>
+<script src="assets/children.js"></script>
+<script src="assets/report-dimensions.js"></script>
+<script src="assets/report-exams.js"></script>
+<script src="assets/report-school-exams.js"></script>
+<script src="assets/report-practice.js"></script>
+<script src="assets/report-insights.js"></script>
+<script src="v2/workspace.js"></script>
+<script src="assets/wizard.js"></script>
+<script src="assets/edge-scroll.js"></script>
+
+</body>
+</html>
