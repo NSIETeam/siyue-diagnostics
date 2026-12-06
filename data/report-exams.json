@@ -1,0 +1,314 @@
+{
+  "schema": "siyue.exam-locators.v1",
+  "sources": [
+    {
+      "id": "jn2024math",
+      "url": "https://www.iwangkui.com/wk_data/math/2024-2025/2024jnzk.pdf",
+      "label": "公开转载原卷"
+    },
+    {
+      "id": "gk2024new1math",
+      "url": "https://gsimg.gengsan.com/ziyuan/wenjian/tupian/2024/06/1717808234619839.pdf",
+      "label": "公开转载原卷"
+    },
+    {
+      "id": "jn-hy-final-202401",
+      "url": "https://zy.21cnjy.com/18824508",
+      "label": "公开转载原卷"
+    },
+    {
+      "id": "jn-sz-mid-202611",
+      "url": "https://zy.21cnjy.com/26958930",
+      "label": "公开转载原卷"
+    }
+  ],
+  "papers": [
+    {
+      "paperId": "jn2024math",
+      "sourceId": "jn2024math",
+      "subject": "math",
+      "region": "济南",
+      "year": 2024,
+      "exam": "济南市九年级学业水平考试 · 数学",
+      "fullScore": 150,
+      "questionCount": 25,
+      "coverage": "partial",
+      "items": [
+        {
+          "no": 1,
+          "topicId": "cnm_006",
+          "topic": "相反数",
+          "prompt": "正数的相反数",
+          "score": 4,
+          "page": 1,
+          "section": "单项选择题",
+          "practice": "写出 9 的相反数。",
+          "solution": "−9。数轴上两个点到原点等距、方向相反。"
+        },
+        {
+          "no": 2,
+          "topicId": "cnm_283",
+          "topic": "三视图及由三视图想象立体图形",
+          "prompt": "识别蛋壳黑陶高柄杯的三视图",
+          "score": 4,
+          "page": 1,
+          "section": "单项选择题"
+        },
+        {
+          "no": 3,
+          "topicId": "cnm_022",
+          "topic": "科学记数法",
+          "prompt": "用科学记数法表示森林面积",
+          "score": 4,
+          "page": 1,
+          "section": "单项选择题",
+          "practice": "把 3 465 000 000 写成科学记数法。",
+          "solution": "3.465 × 10⁹。小数点向左移动九位。"
+        },
+        {
+          "no": 4,
+          "topicId": "cnm_182",
+          "topic": "多边形的外角和",
+          "prompt": "由正多边形外角求边数",
+          "score": 4,
+          "page": 1,
+          "section": "单项选择题",
+          "practice": "正多边形的一个外角是 45°。它有几条边？",
+          "solution": "8 条。360° ÷ 45° = 8。"
+        },
+        {
+          "no": 5,
+          "topicId": "cnm_121",
+          "topic": "全等三角形的性质",
+          "prompt": "全等三角形中的对应角",
+          "score": 4,
+          "page": 1,
+          "section": "单项选择题"
+        },
+        {
+          "no": 7,
+          "topicId": "cnm_223",
+          "topic": "根的判别式",
+          "prompt": "由两个不同实根求参数范围",
+          "score": 4,
+          "page": 2,
+          "section": "单项选择题",
+          "practice": "方程 x² − x − m = 0 有两个不同实根，m 的范围是什么？",
+          "solution": "m > −1/4。判别式 1 + 4m 必须大于零。"
+        },
+        {
+          "no": 8,
+          "topicId": "cnm_286",
+          "topic": "用列举法求概率",
+          "prompt": "列举两人选择活动的可能结果",
+          "score": 4,
+          "page": 2,
+          "section": "单项选择题",
+          "practice": "两人各自独立地从三项活动中等可能地选一项。两人同选一项的概率是多少？",
+          "solution": "1/3。九种等可能的有序组合中，三种同选一项。"
+        },
+        {
+          "no": 9,
+          "topicId": "cnm_191",
+          "topic": "正方形的性质与判定",
+          "prompt": "在正方形中作辅助线求边长",
+          "score": 4,
+          "page": 2,
+          "section": "单项选择题"
+        }
+      ]
+    },
+    {
+      "paperId": "gk2024new1math",
+      "sourceId": "gk2024new1math",
+      "subject": "math",
+      "region": "全国新课标Ⅰ卷",
+      "year": 2024,
+      "exam": "高考新课标Ⅰ卷 · 数学",
+      "fullScore": 150,
+      "questionCount": 19,
+      "coverage": "partial",
+      "items": [
+        {
+          "no": 1,
+          "topicId": "cnm_h008",
+          "topic": "交集",
+          "prompt": "由不等式给出的集合求交集",
+          "score": 5,
+          "page": 1,
+          "section": "单项选择题",
+          "practice": "在 −3、−1、0、2、3 中，找出所有满足 −5 < x³ < 5 的数，写成集合。",
+          "solution": "{−1，0}。逐个检查三次方是否严格位于 −5 与 5 之间。"
+        },
+        {
+          "no": 2,
+          "topicId": "cnm_h103",
+          "topic": "复数除法",
+          "prompt": "复数商与方程",
+          "score": 5,
+          "page": 1,
+          "section": "单项选择题",
+          "practice": "已知 z/(z−1) = 1+i，求复数 z。",
+          "solution": "z = 1−i。两侧乘 z−1，得 iz = 1+i，再除以 i。"
+        },
+        {
+          "no": 3,
+          "topicId": "cnm_h088",
+          "topic": "向量数量积",
+          "prompt": "用数量积处理垂直关系",
+          "score": 5,
+          "page": 1,
+          "section": "单项选择题",
+          "practice": "设 a=(0,1)，b=(2,x)。若 b 与 b−4a 垂直，求 x。",
+          "solution": "x=2。数量积 4+x(x−4)=0，整理得 (x−2)²=0。"
+        },
+        {
+          "no": 4,
+          "topicId": "cnm_h071",
+          "topic": "两角和的正弦与余弦",
+          "prompt": "用和角条件化简差角余弦",
+          "score": 5,
+          "page": 1,
+          "section": "单项选择题"
+        },
+        {
+          "no": 5,
+          "topicId": "cnm_h111",
+          "topic": "简单几何体的体积",
+          "prompt": "比较圆柱、圆锥的侧面积与体积",
+          "score": 5,
+          "page": 1,
+          "section": "单项选择题"
+        }
+      ]
+    },
+    {
+      "paperId": "jn-hy-final-202401",
+      "sourceId": "jn-hy-final-202401",
+      "subject": "math",
+      "region": "济南槐荫区",
+      "year": 2024,
+      "grade": 8,
+      "term": "上",
+      "category": "school",
+      "exam": "济南槐荫区八年级上学期期末数学",
+      "fullScore": 150,
+      "coverage": "partial",
+      "items": [
+        {
+          "no": 1,
+          "topicId": "cnm_006",
+          "topic": "相反数",
+          "prompt": "根式的相反数",
+          "score": 4,
+          "section": "选择题",
+          "practice": "求 √5 的相反数。",
+          "solution": "−√5。两数相加为零。"
+        },
+        {
+          "no": 3,
+          "topicId": "cnm_173",
+          "topic": "二次根式的混合运算",
+          "prompt": "二次根式运算判断",
+          "score": 4,
+          "section": "选择题"
+        },
+        {
+          "no": 4,
+          "topicId": "cnm_071",
+          "topic": "定义、命题与定理",
+          "prompt": "辨别真命题",
+          "score": 4,
+          "section": "选择题"
+        },
+        {
+          "no": 5,
+          "topicId": "cnm_207",
+          "topic": "一次函数与一元一次不等式",
+          "prompt": "用图象解一次不等式",
+          "score": 4,
+          "section": "选择题",
+          "practice": "直线 y=ax+b 经过 (0,3) 和 (4,0)。哪些 x 使 ax+b 为正？",
+          "solution": "x < 4。直线在与横轴相交之前位于横轴上方。"
+        },
+        {
+          "no": 6,
+          "topicId": "cnm_091",
+          "topic": "列二元一次方程组解应用题",
+          "prompt": "从地砖拼图列方程组",
+          "score": 4,
+          "section": "选择题"
+        },
+        {
+          "no": 7,
+          "topicId": "cnm_151",
+          "topic": "提公因式法",
+          "prompt": "提公因式简算",
+          "score": 4,
+          "section": "选择题",
+          "practice": "用提公因式的方法计算 2023×2024−2023²。",
+          "solution": "2023×(2024−2023)=2023。"
+        }
+      ]
+    },
+    {
+      "paperId": "jn-sz-mid-202611",
+      "sourceId": "jn-sz-mid-202611",
+      "subject": "math",
+      "region": "济南市中区",
+      "year": 2026,
+      "grade": 8,
+      "term": "上",
+      "category": "school",
+      "exam": "济南市中区八年级上学期期中数学",
+      "fullScore": 150,
+      "coverage": "partial",
+      "items": [
+        {
+          "no": 1,
+          "topicId": "cnm_077",
+          "topic": "无理数",
+          "prompt": "辨别无理数",
+          "score": 4,
+          "section": "选择题"
+        },
+        {
+          "no": 3,
+          "topicId": "cnm_087",
+          "topic": "二元一次方程及其解",
+          "prompt": "检验二元一次方程的解",
+          "score": 4,
+          "section": "选择题"
+        },
+        {
+          "no": 7,
+          "topicId": "cnm_179",
+          "topic": "用勾股定理在数轴上表示无理数",
+          "prompt": "用正方形对角线在数轴上定位",
+          "score": 4,
+          "section": "选择题"
+        },
+        {
+          "no": 11,
+          "topicId": "cnm_081",
+          "topic": "有序数对",
+          "prompt": "把行列位置写成有序数对",
+          "score": 4,
+          "section": "填空题",
+          "practice": "用 (排,列) 表示座位。第 5 排第 2 列怎样写？",
+          "solution": "(5,2)。第一个数表示排，第二个数表示列。"
+        },
+        {
+          "no": 13,
+          "topicId": "cnm_205",
+          "topic": "待定系数法求一次函数解析式",
+          "prompt": "由两次测量建立一次函数并预测",
+          "score": 4,
+          "section": "填空题",
+          "practice": "弹簧秤的长度与所挂质量呈一次函数关系。5 kg 时长 12.5 cm，8 kg 时长 14 cm，求挂 10 kg 时的长度。",
+          "solution": "15 cm。每增加 1 kg，长度增加 0.5 cm；由 8 kg 再增 2 kg，需要加 1 cm。"
+        }
+      ]
+    }
+  ]
+}
