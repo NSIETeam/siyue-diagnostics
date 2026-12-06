@@ -1,11 +1,11 @@
 /* Tabler-style report layer. Isolated from design demos by .campus-app. */
 body.campus-app {
   --tblr-primary-rgb: 23, 102, 205;
-  --tblr-body-color: #182433;
-  --tblr-secondary-color: #667382;
-  --tblr-border-color: var(--campus-line, #dce3ed);
+  --tblr-body-color: #322319;
+  --tblr-secondary-color: #817267;
+  --tblr-border-color: var(--campus-line, #ece3dd);
   --tblr-bg-surface: #fff;
-  --tblr-bg-surface-secondary: #f6f8fb;
+  --tblr-bg-surface-secondary: #fbf8f6;
   --tblr-border-radius: 8px;
   --tblr-box-shadow-card: 0 1px 3px rgb(24 36 51 / 5%);
   color: var(--tblr-body-color);
@@ -47,7 +47,7 @@ body.campus-app :where(.report-cover, #view > .report-head) {
   padding: clamp(20px, 2.8vw, 30px);
   border: 1px solid var(--tblr-border-color);
   border-radius: var(--tblr-border-radius);
-  background: linear-gradient(135deg, #fff, #f7faff);
+  background: linear-gradient(135deg, #fff, #fdfbf9);
   box-shadow: var(--tblr-box-shadow-card);
   color: var(--tblr-body-color);
 }
@@ -56,7 +56,7 @@ body.campus-app :where(.report-cover, #view > .report-head) {
 body.campus-app #view > .report-head {
   border: 1px solid var(--tblr-border-color);
   border-radius: var(--tblr-border-radius);
-  background: linear-gradient(135deg, #fff, #f7faff);
+  background: linear-gradient(135deg, #fff, #fdfbf9);
   box-shadow: var(--tblr-box-shadow-card);
   color: var(--tblr-body-color);
 }
@@ -103,7 +103,7 @@ body.campus-app .sample-meta span {
 body.campus-app :where(.sample-finding, #view > .report-head .meta) {
   max-width: 76ch;
   margin: 6px 0 0;
-  color: #4b5967;
+  color: #66574c;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -132,7 +132,7 @@ body.campus-app #view:has(> .report-head) > .report-actions .btn {
   border: 1px solid var(--tblr-border-color);
   border-radius: 6px;
   background: #fff;
-  color: #344150;
+  color: #4f4035;
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -179,7 +179,7 @@ body.campus-app #view:has(> .report-head) > .verdict {
   border-left: 4px solid var(--tblr-primary);
   border-radius: 6px;
   background: rgb(var(--tblr-primary-rgb) / 7%);
-  color: #27496f;
+  color: #6b462b;
   font-size: 14px;
 }
 body.campus-app #view:has(> .report-head) > .report-scope { margin: 8px 2px 16px; color: var(--tblr-secondary-color); font-size: 12px; }
@@ -226,11 +226,11 @@ body.campus-app .question-index,
 body.campus-app .panel-heading :where(span, a),
 body.campus-app .sample-panel small { color: var(--tblr-secondary-color); }
 body.campus-app .verdict-tag { border-radius: 4px; padding: 2px 7px; }
-body.campus-app .verdict-tag.correct { background: #e8f7f0; color: #16845b; }
+body.campus-app .verdict-tag.correct { background: #f6eee9; color: #8b430f; }
 body.campus-app .verdict-tag.wrong { background: #fff3e3; color: #a85d00; }
 body.campus-app .answer-detail {
-  max-width: 100%; padding: 11px 13px; border: 1px solid #e6ebf1; border-radius: 6px;
-  background: var(--tblr-bg-surface-secondary); color: #344150; white-space: normal;
+  max-width: 100%; padding: 11px 13px; border: 1px solid #f0ebe7; border-radius: 6px;
+  background: var(--tblr-bg-surface-secondary); color: #4f4035; white-space: normal;
 }
 
 body.campus-app #view:has(> .report-head) :where(.root-item, .path-item) {
@@ -239,7 +239,7 @@ body.campus-app #view:has(> .report-head) :where(.root-item, .path-item) {
 body.campus-app #view:has(> .report-head) .root-item { border-left: 3px solid #f59f00; }
 body.campus-app #view:has(> .report-head) :where(.root-item .dot, .path-item .no) { border-radius: 50%; background: var(--tblr-primary); }
 body.campus-app #view:has(> .report-head) .pill {
-  border-color: #c9d2de; border-radius: 4px; background: #fff; color: #4b5967;
+  border-color: #ddd2ca; border-radius: 4px; background: #fff; color: #66574c;
 }
 body.campus-app #view:has(> .report-head) .pill.root { border-color: var(--tblr-primary); background: var(--tblr-primary); color: #fff; }
 
@@ -260,7 +260,7 @@ body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimensions-rad
   grid-template-columns: minmax(250px, .9fr) minmax(280px, 1.1fr); gap: 7px 24px;
 }
 body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimensions-radar-svg { width: 100%; max-height: 275px; }
-body.campus-app :where(.sample-shell, #view:has(> .report-head)) :where(.radar-grid, .radar-axis) { stroke: #cbd5df; }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) :where(.radar-grid, .radar-axis) { stroke: #ded3cc; }
 body.campus-app :where(.sample-shell, #view:has(> .report-head)) .radar-known { stroke: var(--tblr-primary); }
 body.campus-app :where(.sample-shell, #view:has(> .report-head)) .radar-point { fill: var(--tblr-primary); }
 body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimension-score { color: var(--tblr-primary); }
@@ -271,16 +271,16 @@ body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimension-plan
   height: 100%; padding: 14px; border: 1px solid var(--tblr-border-color); border-radius: 6px;
   background: var(--tblr-bg-surface-secondary);
 }
-body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimension-check { color: #16845b; }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimension-check { color: #8b430f; }
 body.campus-app :where(.sample-shell, #view:has(> .report-head)) :where(.cnm-practice-question, .report-exams article, .school-exams article) {
   border-color: var(--tblr-border-color);
 }
 body.campus-app :where(.sample-shell, #view:has(> .report-head)) :where(button, select, input[type="text"]) {
-  min-height: var(--campus-control, 40px); border-color: #c8d1dd; border-radius: 6px;
+  min-height: var(--campus-control, 40px); border-color: #dcd1c9; border-radius: 6px;
 }
 
 body.campus-app #view:has(> .report-head) :where(details.review > summary, .coverage-list) {
-  border-color: var(--tblr-border-color); border-radius: 6px; background: #fff; color: #344150;
+  border-color: var(--tblr-border-color); border-radius: 6px; background: #fff; color: #4f4035;
 }
 body.campus-app #view:has(> .report-head) details.review > summary:hover {
   border-color: var(--tblr-primary); background: rgb(var(--tblr-primary-rgb) / 7%); color: var(--tblr-primary);

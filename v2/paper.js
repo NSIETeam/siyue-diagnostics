@@ -19,7 +19,9 @@
     page: 1,
     items: [],
     topics: null,
-    report: null
+    report: null,
+    defType: '选择',
+    defFull: 3
   };
 
   function $(sel) { return document.querySelector(sel); }
@@ -277,10 +279,24 @@
     }
   }
 
+  function blankItem(no) {
+    return {
+      n: no, topicId: '', topic: '', verdict: 'right', reason: '',
+      type: state.defType, full: state.defFull, got: state.defFull,
+      avg: null, level: '中', mod: ''
+    };
+  }
+
   function addItem(no) {
     if (state.items.some(function (i) { return i.n === no; })) return;
-    state.items.push({ n: no, topicId: '', topic: '', verdict: 'right', reason: '', points: 1 });
+    state.items.push(blankItem(no));
     drawItems();
+  }
+
+  /* 判定/满分变化时把得分顺手填对，老师仍可手改 */
+  function syncGot(item) {
+    item.got = item.verdict === 'right' ? item.full
+      : item.verdict === 'half' ? Math.round(item.full / 2 * 10) / 10 : 0;
   }
 
   function drawItems() {
@@ -293,11 +309,36 @@
     }
     state.items.forEach(function (item, index) {
       var row = el('div', 'item');
+      row.dataset.open = item.more ? '1' : '';
 
+      /* 第一行：题号 · 题型 · 满分 · 判定 · 得分 · 删除 */
       var head = el('div', 'item-head');
       head.appendChild(el('div', 'no', item.n));
 
-      var right = el('div', 'verdict');
+      var type = el('select', 'i-type');
+      ['选择', '填空', '解答', '其他'].forEach(function (t) {
+        var o = el('option', null, t); o.value = t;
+        if (item.type === t) o.selected = true;
+        type.appendChild(o);
+      });
+      type.addEventListener('change', function () { item.type = type.value; });
+      head.appendChild(type);
+
+      var fullWrap = el('label', 'i-num');
+      fullWrap.appendChild(el('span', null, '满分'));
+      var full = el('input');
+      full.type = 'number'; full.min = '0'; full.step = '0.5';
+      full.value = item.full;
+      full.addEventListener('input', function () {
+        var v = parseFloat(full.value);
+        if (!isFinite(v) || v < 0) return;
+        item.full = v;
+        if (item.autoGot !== false) { syncGot(item); got.value = item.got; }
+      });
+      fullWrap.appendChild(full);
+      head.appendChild(fullWrap);
+
+      var verdict = el('div', 'verdict');
       [['right', '对'], ['half', '半对'], ['wrong', '错']].forEach(function (pair) {
         var b = el('button', null, pair[1]);
         b.type = 'button';
@@ -305,11 +346,39 @@
         if (item.verdict === pair[0]) b.classList.add('is-on');
         b.addEventListener('click', function () {
           item.verdict = pair[0];
-          Array.prototype.forEach.call(right.children, function (c) { c.classList.toggle('is-on', c === b); });
+          Array.prototype.forEach.call(verdict.children, function (c) { c.classList.toggle('is-on', c === b); });
+          if (item.autoGot !== false) { syncGot(item); got.value = item.got; }
         });
-        right.appendChild(b);
+        verdict.appendChild(b);
       });
-      head.appendChild(right);
+      head.appendChild(verdict);
+
+      var gotWrap = el('label', 'i-num');
+      gotWrap.appendChild(el('span', null, '得分'));
+      var got = el('input');
+      got.type = 'number'; got.min = '0'; got.step = '0.5';
+      got.value = item.got;
+      got.addEventListener('input', function () {
+        var v = parseFloat(got.value);
+        if (!isFinite(v) || v < 0) return;
+        item.got = Math.min(v, item.full);
+        item.autoGot = false;
+        item.verdict = item.got >= item.full ? 'right' : item.got <= 0 ? 'wrong' : 'half';
+        Array.prototype.forEach.call(verdict.children, function (c) {
+          c.classList.toggle('is-on', c.dataset.v === item.verdict);
+        });
+      });
+      gotWrap.appendChild(got);
+      head.appendChild(gotWrap);
+
+      var more = el('button', 'more', '⋯');
+      more.type = 'button';
+      more.title = '难度 / 班均';
+      more.addEventListener('click', function () {
+        item.more = !item.more;
+        row.dataset.open = item.more ? '1' : '';
+      });
+      head.appendChild(more);
 
       var del = el('button', 'del', '×');
       del.type = 'button';
@@ -321,8 +390,9 @@
       head.appendChild(del);
       row.appendChild(head);
 
-      var mid = el('div', 'mid');
-      var topic = el('input');
+      /* 第二行：知识点 + 错因 */
+      var mid = el('div', 'item-mid');
+      var topic = el('input', 'i-topic');
       topic.type = 'text';
       topic.placeholder = '知识点（可搜索，如 相反数）';
       topic.value = item.topic;
@@ -330,23 +400,52 @@
       topic.addEventListener('input', function () {
         item.topic = topic.value;
         var hit = (state.topics || []).filter(function (t) { return t.n === topic.value; })[0];
-        item.topicId = hit ? hit.i : item.topicId;
+        item.topicId = hit ? hit.i : '';
+        item.mod = hit ? (hit.chapter || hit.domain || '') : item.mod;
       });
+      mid.appendChild(topic);
 
-      var reason = el('select');
+      var reason = el('select', 'i-reason');
       var blank = el('option', null, '错因（可选）');
       blank.value = '';
       reason.appendChild(blank);
       REASONS.forEach(function (r) {
-        var o = el('option', null, r);
-        o.value = r;
+        var o = el('option', null, r); o.value = r;
         reason.appendChild(o);
       });
       reason.value = item.reason || '';
       reason.addEventListener('change', function () { item.reason = reason.value; });
-      mid.appendChild(topic);
       mid.appendChild(reason);
       row.appendChild(mid);
+
+      /* 第三行：难度 + 班均（默认收起） */
+      var extra = el('div', 'item-extra');
+      var lv = el('select', 'i-level');
+      [['易', '易'], ['中', '中'], ['难', '难']].forEach(function (p) {
+        var o = el('option', null, p[1]); o.value = p[0];
+        if (item.level === p[0]) o.selected = true;
+        lv.appendChild(o);
+      });
+      lv.addEventListener('change', function () { item.level = lv.value; });
+      var lvWrap = el('label', 'i-num');
+      lvWrap.appendChild(el('span', null, '难度'));
+      lvWrap.appendChild(lv);
+      extra.appendChild(lvWrap);
+
+      var avgWrap = el('label', 'i-num');
+      avgWrap.appendChild(el('span', null, '班均'));
+      var avg = el('input');
+      avg.type = 'number'; avg.min = '0'; avg.step = '0.5';
+      avg.placeholder = '可留空';
+      avg.value = item.avg == null ? '' : item.avg;
+      avg.addEventListener('input', function () {
+        var v = parseFloat(avg.value);
+        item.avg = isFinite(v) ? v : null;
+      });
+      avgWrap.appendChild(avg);
+      extra.appendChild(avgWrap);
+      extra.appendChild(el('span', 'i-hint', '班均填了才会在报告里画班级对照线'));
+      row.appendChild(extra);
 
       list.appendChild(row);
     });
@@ -365,17 +464,20 @@
         numbers.push(part);
       }
     });
-    numbers.forEach(function (n) { if (!state.items.some(function (i) { return i.n === n; })) state.items.push({ n: n, topicId: '', topic: '', verdict: 'right', reason: '', points: 1 }); });
+    numbers.forEach(function (n) { if (!state.items.some(function (i) { return i.n === n; })) state.items.push(blankItem(n)); });
     drawItems();
   }
 
   function loadTopics() {
     if (state.topics) return Promise.resolve(state.topics);
     return fetch('data/topics.json').then(function (r) { return r.json(); }).then(function (list) {
-      state.topics = list.map(function (t) { return { i: t.i, n: t.n }; });
+      state.topics = list.map(function (t) {
+        return { i: t.id || t.i, n: t.name || t.n, chapter: t.chapter || '', domain: t.domain || '' };
+      });
       var dl = document.createElement('datalist');
       dl.id = 'topic-options';
       state.topics.slice(0, 4000).forEach(function (t) {
+        if (!t.n) return;
         var o = document.createElement('option');
         o.value = t.n;
         dl.appendChild(o);
@@ -393,7 +495,16 @@
     setStatus($('#save-status'), '正在保存…');
     api('save?id=' + state.sessionId, {
       method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ verdicts: state.items.filter(function (i) { return i.n; }), note: $('#paper-note').value.trim() })
+      body: JSON.stringify({
+        verdicts: state.items.filter(function (i) { return i.n; }).map(function (i) {
+          return {
+            n: i.n, topic: i.topic, topicId: i.topicId, verdict: i.verdict, reason: i.reason,
+            type: i.type, level: i.level, mod: i.mod,
+            full: i.full, got: i.got, avg: i.avg
+          };
+        }),
+        note: $('#paper-note').value.trim()
+      })
     }).then(function () {
       setStatus($('#save-status'), '已保存。');
       return api('get?id=' + state.sessionId, { credentials: 'same-origin' });
@@ -434,10 +545,17 @@
       (record.student_name || '') + ' · ' + subjectName(record.subject) + ' · ' + (record.created_at || '').slice(0, 10)));
     if (record.note) left.appendChild(el('div', 'meta', '总评：' + record.note));
     var big = el('div', 'score-big', String(rate) + '%');
-    big.appendChild(el('small', null, '得分 ' + score + ' / ' + total + ' 题'));
+    big.appendChild(el('small', null, '得分 ' + score + ' / ' + total + ' 分'));
     head.appendChild(left);
     head.appendChild(big);
     body.appendChild(head);
+
+    var cta = el('div', 'report-cta');
+    var go = el('a', 'btn btn-primary', '生成完整诊断报告');
+    go.href = 'v2/report.html?record=' + encodeURIComponent(record.id);
+    cta.appendChild(go);
+    cta.appendChild(el('span', 'hint', '报头、成绩速览、逐题明细、模块雷达、层次定位、错题解析、学习建议、巩固练习；可直接打印成 A4 PDF 或生成分享链接发家长。'));
+    body.appendChild(cta);
 
     var wrong = verdicts.filter(function (v) { return v.verdict === 'wrong'; });
     var half = verdicts.filter(function (v) { return v.verdict === 'half'; });
@@ -650,6 +768,27 @@
     $('#all-right').addEventListener('click', bulkMark);
     $('#save').addEventListener('click', save);
     bindShare();
+
+    /* 新加题的默认题型/满分，以及「满分应用到全部」 */
+    var defType = $('#def-type');
+    var defFull = $('#def-full');
+    if (defType) defType.addEventListener('change', function () { state.defType = defType.value; });
+    if (defFull) defFull.addEventListener('input', function () {
+      var v = parseFloat(defFull.value);
+      if (isFinite(v) && v > 0) state.defFull = v;
+    });
+    var applyAll = $('#apply-all');
+    if (applyAll) applyAll.addEventListener('click', function () {
+      var v = parseFloat(defFull ? defFull.value : '');
+      if (!isFinite(v) || v <= 0) { win.alert('先填一个满分数值。'); return; }
+      state.defFull = v;
+      state.items.forEach(function (item) {
+        item.full = v;
+        if (item.autoGot !== false) syncGot(item);
+        item.type = item.type || state.defType;
+      });
+      drawItems();
+    });
 
     $('#auto-judge').addEventListener('click', function () {
       if (!state.sessionId) { win.alert('先把三份传上去。'); return; }

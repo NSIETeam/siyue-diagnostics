@@ -47,12 +47,12 @@
   var reportStatus = {
     weak: { label: '已测未掌握', bg: '#fff0f0', border: '#9b2227', text: '#771a1e' },
     shaky: { label: '待巩固', bg: '#fff4dc', border: '#8f5600', text: '#623900' },
-    mastered: { label: '已掌握', bg: '#e7f7ee', border: '#16714e', text: '#0f5037' },
-    skipped: { label: '仅跳过', bg: '#edf1f5', border: '#627185', text: '#303f53' },
-    unconfirmed: { label: '待确认', bg: '#edf1f5', border: '#627185', text: '#303f53' },
-    needsRetest: { label: '需重测', bg: '#edf1f5', border: '#627185', text: '#303f53' },
-    inferredMastered: { label: '推断掌握', bg: '#edf1f5', border: '#627185', text: '#303f53' },
-    historicMastered: { label: '历史掌握待核实', bg: '#edf1f5', border: '#627185', text: '#303f53' }
+    mastered: { label: '已掌握', bg: '#f6eee8', border: '#6c3d1b', text: '#432c1c' },
+    skipped: { label: '仅跳过', bg: '#f5f0ed', border: '#837164', text: '#513f32' },
+    unconfirmed: { label: '待确认', bg: '#f5f0ed', border: '#837164', text: '#513f32' },
+    needsRetest: { label: '需重测', bg: '#f5f0ed', border: '#837164', text: '#513f32' },
+    inferredMastered: { label: '推断掌握', bg: '#f5f0ed', border: '#837164', text: '#513f32' },
+    historicMastered: { label: '历史掌握待核实', bg: '#f5f0ed', border: '#837164', text: '#513f32' }
   };
 
 

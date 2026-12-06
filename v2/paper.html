@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="assets/campus-layout.css">
 <script defer src="assets/campus-layout.js"></script>
 <link rel="stylesheet" href="v2/paper.css">
+<link rel="stylesheet" href="assets/theme-orange.css">
 </head>
 <body class="campus-app edition-two">
 <header class="site-header">
@@ -133,6 +134,16 @@
         <input id="add-no" type="text" maxlength="12" placeholder="题号，如 12 或 三.2">
         <button class="btn btn-ghost" id="add-item" type="button">加一题</button>
         <button class="btn btn-ghost" id="all-right" type="button">按题号批量标对</button>
+      </div>
+      <div class="judge-defaults">
+        <span>新加的题默认</span>
+        <select id="def-type" aria-label="默认题型">
+          <option value="选择">选择</option>
+          <option value="填空">填空</option>
+          <option value="解答">解答</option>
+        </select>
+        <label>满分 <input id="def-full" type="number" min="0" step="0.5" value="3"></label>
+        <button class="btn btn-ghost" id="apply-all" type="button">满分应用到全部</button>
       </div>
       <label class="field">
         <span>本次总评（可选）</span>

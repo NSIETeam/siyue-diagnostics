@@ -30,6 +30,7 @@ PAPERS = Path(os.environ.get("DIAG_PAPERS", "/var/lib/siyue-diagnostics/papers")
 PAPER_ROLES = ("original", "student", "answer")
 PAPER_MAX_PAGE = 6 * 1024 * 1024
 PAPER_MAX_BODY = 320 * 1024
+PAPER_MAX_REPORT = 256 * 1024
 PAPER_PAGE_EXT = dict(jpg="image/jpeg", png="image/png", pdf="application/pdf")
 DEV = os.environ.get("DIAG_DEV") == "1"
 EVENTS = dict(bank_searched="查找联合题库", report_observation_saved="保存报告观察", practice_printed="打印诊断练习题单", school_paper_updated="更新校卷样本", diagnostic_started="开始诊断", diagnostic_paused="暂存诊断", diagnostic_resumed="继续诊断",
@@ -72,6 +73,8 @@ def initialize():
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(paper)")}
         if "share_token" not in cols:
             conn.execute("ALTER TABLE paper ADD COLUMN share_token TEXT")
+        if "report" not in cols:
+            conn.execute("ALTER TABLE paper ADD COLUMN report TEXT")
         conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS paper_share_token ON paper(share_token) WHERE share_token IS NOT NULL")
 
 def record(actor, event_id, action, subject="", count=None):
@@ -169,7 +172,7 @@ def paper_api(env, action, actor, method, head, reply):
     query = parse_qs(env.get("QUERY_STRING", "")[:2048])
     def one(name, default=""):
         return str((query.get(name) or [default])[0])[:120]
-    if action in ("start", "page", "save", "delete", "share", "unshare") and method != "POST":
+    if action in ("start", "page", "save", "delete", "share", "unshare", "report") and method != "POST":
         return reply(405)
     if action in ("list", "get", "file") and method not in ("GET", "HEAD"):
         return reply(405)
@@ -246,18 +249,61 @@ def paper_api(env, action, actor, method, head, reply):
             verdict = item.get("verdict")
             if not n or verdict not in VERDICTS:
                 return reply(400)
-            points = item.get("points")
-            points = 1.0 if not isinstance(points, (int, float)) or not 0 < points <= 100 else float(points)
-            verdicts.append(dict(n=n, topicId=paper_text(item.get("topicId"), 40), topic=paper_text(item.get("topic"), 60),
-                                 verdict=verdict, reason=paper_text(item.get("reason"), 80), points=points))
-            total += points
-            earned += points if verdict == "right" else points / 2 if verdict == "half" else 0
+            full = item.get("full")
+            if not isinstance(full, (int, float)) or not 0 < full <= 200:
+                points = item.get("points")
+                full = 1.0 if not isinstance(points, (int, float)) or not 0 < points <= 100 else float(points)
+            full = float(full)
+            got = item.get("got")
+            if not isinstance(got, (int, float)) or got < 0 or got > full:
+                got = full if verdict == "right" else full / 2 if verdict == "half" else 0.0
+            got = float(got)
+            avg = item.get("avg")
+            avg = round(float(avg), 2) if isinstance(avg, (int, float)) and 0 <= avg <= full else None
+            kind = paper_text(item.get("type"), 8)
+            level = paper_text(item.get("level"), 4)
+            verdicts.append(dict(
+                n=n, topicId=paper_text(item.get("topicId"), 40), topic=paper_text(item.get("topic"), 60),
+                verdict=verdict, reason=paper_text(item.get("reason"), 80),
+                type=kind if kind in ("选择", "填空", "解答") else "", level=level if level in ("易", "中", "难") else "中",
+                mod=paper_text(item.get("mod"), 40), full=round(full, 2), got=round(got, 2), avg=avg,
+                points=round(full, 2)))
+            total += full
+            earned += got
         with closing(database()) as conn, conn:
             if not paper_owned(actor, pid, conn):
                 return reply(404)
             conn.execute("""UPDATE paper SET verdicts=?, note=?, score=?, total=?, status='done', updated_at=?
                             WHERE id=?""", (json.dumps(verdicts, ensure_ascii=False), paper_text(body.get("note"), 400),
                                             round(earned, 2), round(total, 2), datetime.now(TZ).isoformat(timespec="seconds"), pid))
+        return reply(200, "{}", "application/json")
+
+    if action == "report":
+        # 报告正文（文字部分）：错题解析、三维度建议、巩固练习。只认自己名下、已出诊断的记录。
+        pid = one("id")
+        try:
+            size = int(env.get("CONTENT_LENGTH") or "0")
+            if not 1 <= size <= PAPER_MAX_REPORT:
+                return reply(413)
+            body = json.loads(env["wsgi.input"].read(size))
+        except ValueError:
+            return reply(400, "内容格式不正确")
+        if env.get("HTTP_SEC_FETCH_SITE") not in (None, "same-origin"):
+            return reply(403)
+        if not isinstance(body, dict) or not isinstance(body.get("meta", {}), dict):
+            return reply(400)
+        for key in ("wrongs", "practice"):
+            if key in body and (not isinstance(body[key], list) or len(body[key]) > 60):
+                return reply(400)
+        if "advice" in body and not isinstance(body["advice"], dict):
+            return reply(400)
+        payload = json.dumps(body, ensure_ascii=False)
+        with closing(database()) as conn, conn:
+            row = paper_owned(actor, pid, conn)
+            if not row:
+                return reply(404)
+            conn.execute("UPDATE paper SET report=?, updated_at=? WHERE id=? AND staff=?",
+                         (payload, datetime.now(TZ).isoformat(timespec="seconds"), pid, actor["id"]))
         return reply(200, "{}", "application/json")
 
     if action in ("share", "unshare"):
@@ -302,6 +348,7 @@ def paper_api(env, action, actor, method, head, reply):
         data = dict(row)
         data["verdicts"] = json.loads(data["verdicts"] or "[]")
         data["pages"] = json.loads(data["pages"] or "{}")
+        data["report"] = json.loads(data["report"] or "null")
         return reply(200, json.dumps(data, ensure_ascii=False), "application/json")
 
     if action == "file":
@@ -364,8 +411,12 @@ def inject(page, actor):
 SHARE_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{24}$")
 
 SHARE_PAGE = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>试卷诊断报告 · 分享</title><link rel="stylesheet" href="/diagnostics/s/-/share.css"></head>
-<body><main class="share"><div id="app"><p class="loading">正在读取诊断报告…</p></div></main>
+<title>学业诊断报告 · 分享</title>
+<link rel="stylesheet" href="/diagnostics/s/-/report.css">
+<link rel="stylesheet" href="/diagnostics/s/-/report-extra.css">
+<link rel="stylesheet" href="/diagnostics/s/-/share.css"></head>
+<body><main class="share" id="rpt-root"><div class="rpt-loading">正在读取诊断报告…</div></main>
+<script src="/diagnostics/s/-/report.js"></script>
 <script src="/diagnostics/s/-/share.js"></script></body></html>"""
 
 def share_route(env, rel, method, head, reply):
@@ -374,7 +425,8 @@ def share_route(env, rel, method, head, reply):
         return None
     rest = rel[2:]
     csp = [("Content-Security-Policy", POLICY)]
-    if rest in ("-/share.js", "-/share.css"):
+    shared_assets = ("-/share.js", "-/share.css", "-/report.js", "-/report.css", "-/report-extra.css")
+    if rest in shared_assets:
         if method not in ("GET", "HEAD"):
             return reply(405)
         target = ROOT / "v2" / rest.split("/")[-1]
@@ -395,10 +447,11 @@ def share_route(env, rel, method, head, reply):
     if not row:
         return reply(404)
     if len(parts) == 2 and parts[1] == "data":
-        data = dict(title=row["title"], student_name=row["student_name"], subject=row["subject"],
+        data = dict(id=row["id"], title=row["title"], student_name=row["student_name"], subject=row["subject"],
                     grade=row["grade"], created_at=row["created_at"], updated_at=row["updated_at"],
                     note=row["note"], score=row["score"], total=row["total"],
-                    verdicts=json.loads(row["verdicts"] or "[]"), pages=json.loads(row["pages"] or "{}"))
+                    verdicts=json.loads(row["verdicts"] or "[]"), pages=json.loads(row["pages"] or "{}"),
+                    report=json.loads(row["report"] or "null"))
         return reply(200, json.dumps(data, ensure_ascii=False), "application/json; charset=utf-8", csp)
     if len(parts) == 2 and parts[1] == "file":
         query = parse_qs(env.get("QUERY_STRING", "")[:256])

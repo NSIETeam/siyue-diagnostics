@@ -115,6 +115,7 @@ function pageShell({ title, description, canonical, ogType, subject, body, backH
 <link rel="stylesheet" href="/assets/kp.css">
 ${evidence ? '<link rel="stylesheet" href="/assets/exam-evidence.css">\n<script defer src="/assets/exam-evidence.js"></script>' : ''}
 <link rel="stylesheet" href="/assets/page-nav.css?v=43">
+<link rel="stylesheet" href="/assets/theme-orange.css">
 <script defer src="/assets/page-nav.js"></script>
 </head>
 <body class="page-kp${subject ? ' subject-' + subject : ''}">
@@ -272,8 +273,22 @@ function sitemapXml(entries) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`;
 }
 
+// kp/ 页面在站内固定位于 kp/ 下一层，且线上站点挂在 /diagnostics/ 前缀下，
+// 根绝对路径（/assets/…）会 404。统一改成相对路径，本地与线上都能直接用。
+function relativize(html) {
+  return html
+    .replace(/(href|src)="\/assets\//g, '$1="../assets/')
+    .replace(/href="\/kp\//g, 'href="./')
+    .replace(/(href|src)="\/explore\//g, '$1="../explore/')
+    .replace(/href="\/diagnose\//g, 'href="../diagnose/')
+    .replace(/href="\/manifest\.webmanifest"/g, 'href="../manifest.webmanifest"')
+    .replace(/href="\/([\w.-]+\.(?:html|json|txt|webmanifest))"/g, 'href="../$1"')
+    .replace(/href="\/"/g, 'href="../"');
+}
+
 function write(file, content) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (typeof content === 'string' && content.startsWith('<!DOCTYPE html>')) content = relativize(content);
   fs.writeFileSync(file, content);
 }
 

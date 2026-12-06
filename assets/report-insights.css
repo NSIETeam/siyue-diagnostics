@@ -23,9 +23,9 @@
 
 .lesson-steps { display: grid; gap: .4rem; margin: .65rem 0 0; }
 .lesson-steps > div { display: grid; grid-template-columns: 3.3em minmax(0, 1fr); gap: .4rem; }
-.lesson-steps dt { color: #5a6573; font-weight: 600; }
+.lesson-steps dt { color: #72655b; font-weight: 600; }
 .lesson-steps dd { margin: 0; }
-.report-fold { background: #fff; border: 1px solid #dce3ed; border-radius: 8px; min-width: 0; }
+.report-fold { background: #fff; border: 1px solid #ece3dd; border-radius: 8px; min-width: 0; }
 .report-fold > summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; }
-.report-fold > summary span { margin-left: .8em; color: #52606e; font-size: .85em; font-weight: 400; }
+.report-fold > summary span { margin-left: .8em; color: #6d5e53; font-size: .85em; font-weight: 400; }
 .report-fold > div { padding: 0 1rem .8rem; }

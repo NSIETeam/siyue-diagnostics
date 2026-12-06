@@ -1,8 +1,8 @@
 .report-knowledge {
   container: report-knowledge / inline-size;
-  --rk-ink: #202e3f;
-  --rk-muted: #5b6878;
-  --rk-line: #d9e0e7;
+  --rk-ink: #3d2d22;
+  --rk-muted: #77675c;
+  --rk-line: #e6dfda;
   --rk-label-width: 7.4rem;
   min-width: 0;
   padding: clamp(14px, 2.5vw, 24px);
@@ -46,7 +46,7 @@
   border-radius: 50%;
 }
 .report-knowledge-status[data-state=weak] .report-knowledge-count-title::before { background: #b06038; }
-.report-knowledge-status[data-state=mastered] .report-knowledge-count-title::before { background: #478375; }
+.report-knowledge-status[data-state=mastered] .report-knowledge-count-title::before { background: #80604a; }
 .report-knowledge-count { color: var(--rk-muted); font-variant-numeric: tabular-nums; font-size: .8rem; }
 .report-knowledge-names { display: flex; flex-wrap: wrap; gap: .15rem .45rem; }
 .report-knowledge-names li { min-width: 0; }
@@ -68,7 +68,7 @@
   cursor: pointer;
 }
 .report-knowledge .report-knowledge-names button:hover,
-.report-knowledge .report-knowledge-names button[aria-pressed=true] { background: #edf1f5; }
+.report-knowledge .report-knowledge-names button[aria-pressed=true] { background: #f5f0ed; }
 .report-knowledge .report-knowledge-names button[aria-pressed=true] { font-weight: 650; }
 
 .report-knowledge-relation-head {
@@ -94,7 +94,7 @@
   align-items: center;
   gap: .3em;
   min-height: 30px;
-  color: #245c95;
+  color: #a75012;
   font-size: .84rem;
 }
 .report-knowledge .report-knowledge-graph a,
@@ -102,7 +102,7 @@
 .report-knowledge .report-knowledge-graph a:hover,
 .report-knowledge .report-knowledge-pending a:hover,
 .report-knowledge .report-knowledge-atlas:hover { text-decoration: underline; text-underline-offset: 3px; }
-.report-knowledge :is(a, button, summary):focus-visible { outline: 2px solid #245c95; outline-offset: 2px; }
+.report-knowledge :is(a, button, summary):focus-visible { outline: 2px solid #a75012; outline-offset: 2px; }
 .report-knowledge-graph > div {
   position: relative;
   padding-block: .35rem;
@@ -127,7 +127,7 @@
   height: 7px;
   box-sizing: border-box;
   border-radius: 50%;
-  border: 1.5px solid #8795a5;
+  border: 1.5px solid #a39489;
   background: white;
 }
 .report-knowledge-graph > div:not(:last-child)::before {

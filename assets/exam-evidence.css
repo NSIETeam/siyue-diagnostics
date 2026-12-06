@@ -45,7 +45,7 @@
   border-top: 1px solid var(--tblr-border-color, #dedede);
 }
 .exam-evidence-quick .exam-evidence-score { white-space: nowrap; }
-.exam-evidence-quick .exam-evidence-note { color:#52606e; margin:.4rem 0 0; font-size:.8rem; }
+.exam-evidence-quick .exam-evidence-note { color:#6d5e53; margin:.4rem 0 0; font-size:.8rem; }
 .exam-evidence-quick .exam-evidence-score { font-weight:600; }
 @media (min-width:720px) {
   .exam-evidence-quick-categories {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}

@@ -63,11 +63,11 @@ button.choice.picked { border-color: var(--brand); background: var(--brand-soft)
 
 /* 答题现场反馈：仅屏幕使用语义色；打印仍由黑白打印规则呈现。 */
 @media screen {
-  button.good { background: #166534; color: #fff; }
+  button.good { background: #61381a; color: #fff; }
   button.bad { background: #991b1b; color: #fff; }
-  button.good:hover { background: #166534; }
+  button.good:hover { background: #61381a; }
   button.bad:hover { background: #991b1b; }
-  .verdict.ok { background: #dcfce7; color: #166534; }
+  .verdict.ok { background: #f6eae2; color: #61381a; }
   .verdict.no { background: #fee2e2; color: #991b1b; }
   .refans { background: var(--bg-muted); border-color: var(--line); }
 }
@@ -173,7 +173,7 @@ body.share-open { overflow: hidden; }
   height: auto;
   display: block;
   border-radius: 12px;
-  background: #f3f7fb;
+  background: #fbf6f3;
   -webkit-touch-callout: default;
 }
 .share-actions { padding: 0 12px 12px; }
