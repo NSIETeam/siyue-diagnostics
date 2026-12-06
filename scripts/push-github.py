@@ -1,13 +1,25 @@
 #!/usr/bin/env python3
 """把本地 git 跟踪的文件同步到 GitHub（走 Git Data API，一次提交）。
 
-为什么不用 git push：本机代理对 git 的 fetch 会挂住，也没法先对齐远端历史；
-GitHub 那边早期是用 Contents API 逐文件传的，历史与本地不同源。
-这个脚本绕开历史，直接比 blob sha：只上传内容真的变了的文件，删掉远端多余的文件。
+【什么时候还需要这个脚本】
+平时改几个文件，直接 git push 就行（本地历史已与远端对齐，增量 pack 很小）。
+两种情况才用它：
 
-两个工程上的细节：
-  1. blob 并发上传（默认 10 路），4000+ 文件也能几分钟传完；
-  2. tree 分批链式提交（每批 500 条），避免单次请求体过大被拒。
+  1. 单次改动太大，git push 的 pack 超过约 60MB —— 本机出口代理
+     （127.0.0.1:56376，MITM）会直接回 403，且响应里没有 GitHub 的
+     Server 头，是代理自己造的 5222 字节 HTML 错误页。此时 git push
+     传完 100% 也会失败。
+  2. 远端历史与本地不同源、又必须按内容推进（脚本不比历史，只比 blob sha）。
+
+大批量场景更快的替代：在部署服务器上 clone → 覆盖工作树 → commit → push
+（服务器直连 GitHub，8 秒推完 30MB；本机到服务器约 9MB/s）。
+
+三个工程细节：
+  1. blob 并发上传（默认 10 路）——注意并发过高会撞 GitHub 次级限流，
+     实测 4079 个文件时会从 90 req/min 掉到 9.5 req/min；
+  2. tree 分批链式提交（每批 500 条），避免单次请求体过大被拒；
+  3. 本地打包别用 macOS bsdtar 默认行为：它会把 xattr 写成 ._* AppleDouble
+     条目，解包后文件数翻倍；要 COPYFILE_DISABLE=1 tar --no-xattrs。
 
 用法：
   GH_TOKEN=$(gh auth token) python3 scripts/push-github.py --repo NSIETeam/siyue-diagnostics \
