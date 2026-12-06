@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学情诊断 · 改版预览</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f3f4;color:#19222b;font:16px/1.55 "PingFang SC",-apple-system,"Microsoft YaHei",sans-serif;margin:0}main{max-width:1660px;margin:auto;padding:clamp(20px,4vw,70px)}header{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #aeb5ba;padding:0 0 24px;gap:20px}h1{font-size:clamp(27px,3.3vw,53px);font-weight:700;line-height:1.2;margin:0;letter-spacing:-.045em}fieldset{margin:0;border:1px solid #abb2b7;border-radius:7px;padding:3px;display:inline-flex;flex-shrink:0;background:#fff}button{font:inherit;font-weight:600;font-size:14px;border:0;background:transparent;padding:8px 16px;border-radius:4px;cursor:pointer;color:inherit;min-height:40px}button[aria-pressed=true]{background:#25313b;color:white}.designs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(15px,2vw,33px);margin:28px 0 0}article{min-width:0}.shot{background:#fff;border:1px solid #b5b8b9;display:block;overflow:hidden;aspect-ratio:1.54;box-shadow:0 2px 7px #14222f0d}.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.shot:hover,.shot:focus-visible{outline:2px solid #465663;outline-offset:2px}h2{font-size:clamp(21px,2vw,30px);margin:18px 0 3px;letter-spacing:-.04em}p{color:#46525b;margin:0 0 11px;font-size:15px}.links{display:flex;gap:16px}.links a{color:#183244;text-underline-offset:4px;font-size:14px;font-weight:650;display:flex;align-items:center;min-height:44px}button:focus-visible,a:focus-visible{outline:2px solid #076cb3;outline-offset:3px}
+@media(max-width:850px){.designs{grid-template-columns:1fr;gap:32px}.shot{max-height:410px;aspect-ratio:1.6}.designs h2{margin-top:10px}main{max-width:700px}}
+@media(max-width:550px){header{display:block;padding-bottom:14px}fieldset{margin-top:14px}.designs{margin-top:20px}}
+.modes{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.phone .shot{aspect-ratio:375/812;max-width:375px;max-height:none}.phone .shot img{object-fit:contain}.evolution{margin-top:35px;border-top:1px solid #b6bcbf;padding-top:13px}.evolution summary{cursor:pointer;font-size:15px;color:#34404c;width:fit-content}.evolution figure{margin:14px 0 0}.evolution img{display:block;width:100%;border:1px solid #ccd0d1}.evolution section{display:grid;grid-template-columns:1fr 1fr;gap:16px}.evolution figcaption{font-size:14px;margin-top:6px}@media(max-width:600px){.modes{gap:5px;align-items:center}button{font-size:13px;padding:8px 11px}.evolution section{grid-template-columns:1fr}.phone .shot{max-width:245px;margin:auto}}.current-build{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 14px;background:#066fd1;border-radius:6px;color:white;font-size:14px;text-decoration:none;font-weight:650}.current-build:hover{background:#085bad}</style>
+</head>
+<body><main><header><h1>学情诊断改版预览</h1><div class="modes"><a class="current-build" href="../v2/">体验 Tabler 改版</a><fieldset aria-label="预览尺寸"><button type="button" id="mobile" aria-pressed="false">手机尺寸</button></fieldset><fieldset aria-label="对比页面"><button type="button" data-view="home" aria-pressed="true">诊断首页</button><button type="button" data-view="report" aria-pressed="false">示例报告</button></fieldset></div></header>
+<section class="designs" aria-label="三个设计方向">
+<article data-key="desk"><a class="shot" href="desk/"><img src="screens/desk-home.jpg" alt="校区接待台诊断首页截图"></a><h2>校区接待台</h2><p>先选科目开测，接待时随手调出报告讲解。</p><div class="links"><a href="desk/">体验首页</a><a href="desk/sample.html">查看报告</a></div></article>
+<article data-key="atlas"><a class="shot" href="atlas/"><img src="screens/atlas-home.jpg" alt="图谱导览诊断首页截图"></a><h2>图谱导览</h2><p>沿着先修与后续知识，讲清一个薄弱点影响什么。</p><div class="links"><a href="atlas/">体验首页</a><a href="atlas/sample.html">查看报告</a></div></article>
+<article data-key="folio"><a class="shot" href="folio/"><img src="screens/folio-home.jpg" alt="教研手册诊断首页截图"></a><h2>教研手册</h2><p>按科目查阅，以学生的作答和订正为讲评依据。</p><div class="links"><a href="folio/">体验首页</a><a href="folio/sample.html">查看报告</a></div></article>
+</section><details class="evolution"><summary>对照现有首页</summary><section><figure><img loading="lazy" src="screens/original.jpg" alt="当前学情诊断首页"><figcaption>现有首页</figcaption></figure><figure><img loading="lazy" src="screens/desk-home.jpg" alt="校区接待台首页"><figcaption>校区接待台</figcaption></figure></section></details></main>
+<script>
+let current = "home";
+function show(view) {
+  current = view;
+  const report = view === 'report';
+  for (const button of document.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed', String(button.dataset.view === view));
+  for (const card of document.querySelectorAll('article')) {
+    const key = card.dataset.key;
+    const link = card.querySelector('.shot'), img = link.querySelector('img');
+    img.src = 'screens/' + key + '-' + view + (document.body.classList.contains('phone') ? '-mobile' : '') + '.jpg';
+    img.alt = card.querySelector('h2').textContent + (report ? '示例报告' : '诊断首页') + '截图';
+    link.href = key + (report ? '/sample.html' : '/');
+  }
+}
+document.getElementById('mobile').onclick = event => {
+  const phone = document.body.classList.toggle('phone');
+  event.currentTarget.setAttribute('aria-pressed', String(phone));
+  show(current);
+};
+for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => show(button.dataset.view));
+</script></body></html>
