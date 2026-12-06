@@ -8,6 +8,7 @@ import re
 import secrets
 import shutil
 import sqlite3
+import threading
 import uuid
 from contextlib import closing
 from datetime import datetime, timezone, timedelta
@@ -32,6 +33,11 @@ PAPER_MAX_PAGE = 6 * 1024 * 1024
 PAPER_MAX_BODY = 320 * 1024
 PAPER_MAX_REPORT = 256 * 1024
 PAPER_PAGE_EXT = dict(jpg="image/jpeg", png="image/png", pdf="application/pdf")
+ANNOT = Path(os.environ.get("DIAG_ANNOT", "/var/lib/siyue-diagnostics/annotations")).resolve()
+ANNOT_TAGS = ("copy", "layout", "interact", "data", "bug")
+ANNOT_TAG_NAME = dict(copy="文案", layout="布局", interact="交互", data="数据", bug="问题")
+ANNOT_PAGE_RE = re.compile(r"^[A-Za-z0-9_./-]{1,120}$")
+ANNOT_LOCK = threading.Lock()
 DEV = os.environ.get("DIAG_DEV") == "1"
 EVENTS = dict(bank_searched="查找联合题库", report_observation_saved="保存报告观察", practice_printed="打印诊断练习题单", school_paper_updated="更新校卷样本", diagnostic_started="开始诊断", diagnostic_paused="暂存诊断", diagnostic_resumed="继续诊断",
               diagnostic_completed="完成诊断", diagnostic_abandoned="结束未完成诊断",
@@ -367,6 +373,161 @@ def paper_api(env, action, actor, method, head, reply):
     return reply(404)
 
 
+def annot_file(actor):
+    return ANNOT / (actor["id"] + ".json")
+
+def annot_read(actor):
+    try:
+        data = json.loads(annot_file(actor).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"annotations": [], "overrides": []}
+    if not isinstance(data, dict):
+        return {"annotations": [], "overrides": []}
+    if not isinstance(data.get("annotations"), list):
+        data["annotations"] = []
+    if not isinstance(data.get("overrides"), list):
+        data["overrides"] = []
+    return data
+
+def annot_write(actor, data):
+    ANNOT.mkdir(parents=True, exist_ok=True)
+    tmp = ANNOT / (actor["id"] + ".json.tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, annot_file(actor))
+
+def annot_markdown(actor, data):
+    """导出成可读的 md：按页面分组，方便直接照着改源码。"""
+    pages = {}
+    for item in data["annotations"]:
+        pages.setdefault(item.get("page", "?"), []).append(item)
+    for item in data["overrides"]:
+        pages.setdefault(item.get("page", "?"), []).append(item)
+    lines = ["# 页面批注汇总", "", "账号：" + actor["name"], ""]
+    for page in sorted(pages):
+        lines.append("## " + page)
+        lines.append("")
+        for item in pages[page]:
+            if item.get("kind") == "override":
+                lines.append("- [改字] `" + str(item.get("original", ""))[:80] + "` → `" + str(item.get("text", ""))[:80] + "`")
+                lines.append("  - 位置：`" + str(item.get("selector", "")) + "`")
+            else:
+                box = "x" if item.get("status") == "done" else " "
+                lines.append("- [" + box + "] **(" + ANNOT_TAG_NAME.get(item.get("tag"), str(item.get("tag", ""))) + ")** " + str(item.get("comment", "")))
+                lines.append("  - 位置：`" + str(item.get("selector", "")) + "`")
+                if item.get("snippet"):
+                    lines.append("  - 片段：" + str(item.get("snippet", "")))
+                lines.append("  - 时间：" + str(item.get("at", "")))
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+def annot_api(env, action, actor, method, head, reply):
+    """页面批注：按账号各存一份，读写都要带上平台注入的身份头。"""
+    if action == "revision" and method in ("GET", "HEAD"):
+        # 页面开着时用它判断自己是不是旧版；本站资源带 ?v= 版本号，这里只回一个常量。
+        return reply(200, '{"v":null}', "application/json; charset=utf-8")
+    if env.get("HTTP_X_DIAGNOSTICS_USER") != actor["key"]:
+        return reply(403)
+    if action == "state" and method in ("GET", "HEAD"):
+        data = annot_read(actor)
+        return reply(200, json.dumps({"annotations": data["annotations"], "overrides": data["overrides"], "online": True},
+                                     ensure_ascii=False), "application/json; charset=utf-8")
+    if action == "export" and method in ("GET", "HEAD"):
+        return reply(200, annot_markdown(actor, annot_read(actor)), "text/markdown; charset=utf-8")
+    if action not in ("add", "update", "delete", "override", "reset"):
+        return reply(404)
+    if method != "POST":
+        return reply(405)
+    if env.get("HTTP_SEC_FETCH_SITE") not in (None, "same-origin"):
+        return reply(403)
+    if env.get("CONTENT_TYPE", "").split(";")[0] != "application/json":
+        return reply(415)
+    try:
+        size = int(env.get("CONTENT_LENGTH") or "0")
+        if not 1 <= size <= 64 * 1024:
+            return reply(413)
+        body = json.loads(env["wsgi.input"].read(size))
+    except (ValueError, KeyError, TypeError):
+        return reply(400)
+    if not isinstance(body, dict):
+        return reply(400)
+
+    def text(name, limit=120):
+        return paper_text(body.get(name), limit)
+
+    def page_of():
+        page = text("page", 120)
+        return page if ANNOT_PAGE_RE.match(page) else None
+
+    with ANNOT_LOCK:
+        data = annot_read(actor)
+        if action == "add":
+            page, selector = page_of(), text("selector", 600)
+            tag, comment = text("tag"), text("comment", 500)
+            if not page or not selector or not comment or tag not in ANNOT_TAGS:
+                return reply(400)
+            x, y = body.get("x"), body.get("y")
+            item = dict(id=uuid.uuid4().hex[:8], kind="ann", page=page, selector=selector,
+                        snippet=text("snippet"), tag=tag, comment=comment, status="open",
+                        x=round(float(x), 1) if isinstance(x, (int, float)) else None,
+                        y=round(float(y), 1) if isinstance(y, (int, float)) else None,
+                        at=datetime.now(TZ).isoformat(timespec="seconds"))
+            data["annotations"].append(item)
+            annot_write(actor, data)
+            return reply(200, json.dumps({"item": item}, ensure_ascii=False), "application/json; charset=utf-8")
+
+        if action == "update":
+            ident = text("id", 40)
+            for item in data["annotations"]:
+                if item.get("id") == ident:
+                    if "status" in body:
+                        if body["status"] not in ("open", "done"):
+                            return reply(400)
+                        item["status"] = body["status"]
+                    if "comment" in body:
+                        comment = text("comment", 500)
+                        if not comment:
+                            return reply(400)
+                        item["comment"] = comment
+                    annot_write(actor, data)
+                    return reply(200, json.dumps({"item": item}, ensure_ascii=False), "application/json; charset=utf-8")
+            return reply(404)
+
+        if action == "delete":
+            ident = text("id", 40)
+            keep = [i for i in data["annotations"] if i.get("id") != ident]
+            if len(keep) == len(data["annotations"]):
+                return reply(404)
+            data["annotations"] = keep
+            annot_write(actor, data)
+            return reply(200, "{}", "application/json")
+
+        if action == "override":
+            page, selector, original = page_of(), text("selector", 600), text("original", 500)
+            value = text("text", 500)
+            if not page or not selector:
+                return reply(400)
+            data["overrides"] = [o for o in data["overrides"]
+                                 if not (o.get("page") == page and o.get("selector") == selector)]
+            if value:
+                data["overrides"].append(dict(kind="override", page=page, selector=selector,
+                                              original=original, text=value,
+                                              at=datetime.now(TZ).isoformat(timespec="seconds")))
+            annot_write(actor, data)
+            return reply(200, "{}", "application/json")
+
+        if action == "reset":
+            scope = body.get("scope")
+            if scope in ("annotations", "all"):
+                data["annotations"] = []
+            if scope in ("overrides", "all"):
+                data["overrides"] = []
+            if scope not in ("annotations", "overrides", "all"):
+                return reply(400)
+            annot_write(actor, data)
+            return reply(200, "{}", "application/json")
+    return reply(404)
+
+
 def history_page(actor, query):
     all_staff = actor["admin"] and query.get("scope")==["all"]
     try:
@@ -403,10 +564,18 @@ POLICY = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inlin
           "font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'")
 
 def inject(page, actor):
+    """平台注入：账号标识、登录态校验，以及页面批注套件的入口。
+
+    批注套件只在地址带 ?annotate=1 时才出现，普通访问者看到的页面与以前一致。
+    """
     tag = '<meta name="siyue-diagnostics-user" content="'+actor["key"]+'">'
-    tag += '<style>html[data-diagnostics-pending] body{visibility:hidden!important}html[data-diagnostics-pending]::after{content:"正在验证工作台登录信息…";position:fixed;top:45%;left:0;right:0;text-align:center}</style>'
-    tag += '<script src="/diagnostics/assets/platform.js"></script>'
-    return re.sub(r'<html\b', '<html data-diagnostics-pending',page,count=1,flags=re.I).replace("<head>", "<head>"+tag,1)
+    if not DEV:
+        tag += '<style>html[data-diagnostics-pending] body{visibility:hidden!important}html[data-diagnostics-pending]::after{content:"正在验证工作台登录信息…";position:fixed;top:45%;left:0;right:0;text-align:center}</style>'
+        tag += '<script src="/diagnostics/assets/platform.js"></script>'
+    tag += '<script src="/diagnostics/assets/annotate.js" defer></script>'
+    if not DEV:
+        page = re.sub(r'<html\b', '<html data-diagnostics-pending', page, count=1, flags=re.I)
+    return page.replace("<head>", "<head>"+tag, 1)
 
 SHARE_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{24}$")
 
@@ -484,7 +653,8 @@ def application(env, start):
     if any(p in (".","..") or p.startswith(".") for p in rel.split("/") if p) or "\\" in rel or "\x00" in rel:
         return reply(404)
     api = rel.startswith("api/")
-    if (method not in ("GET","HEAD","POST") or (method=="POST" and rel!="api/events" and not rel.startswith("api/paper/"))):
+    if (method not in ("GET","HEAD","POST") or (method=="POST" and rel!="api/events"
+            and not rel.startswith(("api/paper/", "api/annotate/")))):
         return reply(405)
     if rel=="login.js" and method in ("GET","HEAD"):
         return reply(200,(ROOT/rel).read_bytes(),"text/javascript; charset=utf-8")
@@ -502,6 +672,8 @@ def application(env, start):
         return reply(status,"登录服务暂不可用，请稍后重试。" if status==503 else "")
     if rel.startswith("api/paper/"):
         return paper_api(env, rel[len("api/paper/"):], actor, method, head, reply)
+    if rel.startswith("api/annotate/"):
+        return annot_api(env, rel[len("api/annotate/"):], actor, method, head, reply)
     if rel == "api/bank/search":
         if method != "GET":
             return reply(405)
@@ -557,8 +729,7 @@ def application(env, start):
         if label and method=="GET":
             record(actor,str(uuid.uuid4()),label)
         page = target.read_text(encoding="utf-8")
-        if not DEV:
-            page = inject(page, actor)
+        page = inject(page, actor)
         return reply(200,page,"text/html; charset=utf-8",[("Content-Security-Policy",POLICY)])
     if rel=="manual.pdf" and method=="GET":
         record(actor,str(uuid.uuid4()),"manual")
