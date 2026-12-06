@@ -1,0 +1,696 @@
+/* 试卷诊断：三份上传 → 逐题核对 → 单次诊断报告 → 学生记录。
+   判定结果存服务器（/diagnostics/api/paper/*），原图也一并存服务器。 */
+(function (win) {
+  'use strict';
+
+  var API = 'api/paper/';
+  var STORE_KEY = 'cnmChildren.v1';
+  var MAX_EDGE = 1600;
+  var JPEG_Q = 0.72;
+  var REASONS = ['概念不清', '计算失误', '审题偏差', '步骤缺失', '时间不够', '书写不规范', '其他'];
+
+  var state = {
+    students: [],
+    studentId: '',
+    studentName: '',
+    sessionId: '',
+    pages: { original: [], student: [], answer: [] },
+    view: 'original',
+    page: 1,
+    items: [],
+    topics: null,
+    report: null
+  };
+
+  function $(sel) { return document.querySelector(sel); }
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function store() { return win.CnmStorage || win.localStorage; }
+  function setStatus(node, text, bad) {
+    if (!node) return;
+    node.textContent = text || '';
+    node.classList.toggle('is-bad', !!bad);
+  }
+
+  /* ---------- 学生 ---------- */
+  function readStudents() {
+    try {
+      var raw = store().getItem(STORE_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      var list = data && Array.isArray(data.children) ? data.children : [];
+      state.students = list.filter(function (c) { return c && c.id && c.name; });
+    } catch (e) { state.students = []; }
+    return state.students;
+  }
+
+  function createStudent() {
+    var name = (win.prompt('学生姓名（最多 12 个字）') || '').trim();
+    if (!name) return;
+    var grade = (win.prompt('年级，如 初一 / 初二 / 高一') || '').trim();
+    var data;
+    try { data = JSON.parse(store().getItem(STORE_KEY) || 'null') || { v: 1, current: null, children: [] }; }
+    catch (e) { data = { v: 1, current: null, children: [] }; }
+    if (!Array.isArray(data.children)) data.children = [];
+    var id = 's' + Date.now().toString(36);
+    data.children.push({ id: id, name: name.slice(0, 12), grade: grade, textbook: '', createdAt: new Date().toISOString() });
+    try { store().setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { win.alert('浏览器不让写本地存储，学生没保存成功。'); return; }
+    readStudents();
+    renderStudents(id);
+    onStudentChange();
+  }
+
+  function renderStudents(selected) {
+    var sel = $('#student');
+    sel.innerHTML = '';
+    if (!state.students.length) {
+      var empty = el('option', null, '还没有学生档案，先新建一个');
+      empty.value = '';
+      sel.appendChild(empty);
+    }
+    state.students.forEach(function (c) {
+      var opt = el('option', null, c.name + (c.grade ? ' · ' + c.grade : ''));
+      opt.value = c.id;
+      sel.appendChild(opt);
+    });
+    var add = el('option', null, '＋ 新建学生…');
+    add.value = '__new';
+    sel.appendChild(add);
+    if (selected) sel.value = selected;
+  }
+
+  function onStudentChange() {
+    var sel = $('#student');
+    if (sel.value === '__new') { createStudent(); return; }
+    var hit = state.students.filter(function (c) { return c.id === sel.value; })[0];
+    state.studentId = hit ? hit.id : '';
+    state.studentName = hit ? hit.name : '';
+    $('#student-hint').textContent = hit
+      ? '当前学生：' + hit.name + (hit.grade ? '（' + hit.grade + '）' : '')
+      : '学生从「学生档案」里选，也可以先建一个。';
+    loadHistory();
+  }
+
+  /* ---------- 文件 → 页面图 ---------- */
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  function imageToBlob(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, MAX_EDGE / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error('图片压缩失败')); }, 'image/jpeg', JPEG_Q);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('这张图读不出来')); };
+      img.src = url;
+    });
+  }
+
+  function pdfToBlobs(file) {
+    return loadScript('assets/vendor/pdf.min.js').then(function () {
+      if (!win.pdfjsLib) throw new Error('PDF 组件没加载上');
+      win.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/vendor/pdf.worker.min.js';
+      return file.arrayBuffer();
+    }).then(function (buffer) {
+      return win.pdfjsLib.getDocument({ data: buffer }).promise;
+    }).then(function (pdf) {
+      var out = [];
+      var chain = Promise.resolve();
+      for (var i = 1; i <= pdf.numPages; i++) {
+        (function (pageNo) {
+          chain = chain.then(function () { return pdf.getPage(pageNo); }).then(function (page) {
+            var base = page.getViewport({ scale: 1 });
+            var viewport = page.getViewport({ scale: Math.min(2.4, MAX_EDGE / base.width) });
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.round(viewport.width);
+            canvas.height = Math.round(viewport.height);
+            return page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise.then(function () {
+              return new Promise(function (resolve) {
+                canvas.toBlob(function (blob) { out.push(blob); resolve(); }, 'image/jpeg', JPEG_Q);
+              });
+            });
+          });
+        })(i);
+      }
+      return chain.then(function () { return out; });
+    });
+  }
+
+  function collectFiles(role, files) {
+    var list = Array.prototype.slice.call(files);
+    var chain = Promise.resolve();
+    var out = [];
+    list.forEach(function (file) {
+      chain = chain.then(function () {
+        if (/^application\/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)) return pdfToBlobs(file);
+        if (/^image\//i.test(file.type)) return imageToBlob(file).then(function (b) { return [b]; });
+        throw new Error(file.name + ' 不是图片也不是 PDF');
+      }).then(function (blobs) {
+        blobs.forEach(function (b) { out.push(b); });
+        updateDrop(role, out.length, true);
+      });
+      state.pages[role] = out;
+    });
+    return chain.then(function () {
+      state.pages[role] = out;
+      updateDrop(role, out.length, true);
+      return out;
+    });
+  }
+
+  function updateDrop(role, count, filled) {
+    var box = document.querySelector('.drop[data-role="' + role + '"]');
+    if (!box) return;
+    box.classList.toggle('is-filled', !!filled);
+    box.querySelector('.drop-count').textContent = count ? count + ' 页' : '未选择';
+  }
+
+  /* ---------- 上传 ---------- */
+  function api(path, opts) {
+    opts = opts || {};
+    return fetch(API + path, opts).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) { throw new Error(t || ('接口返回 ' + res.status)); });
+      }
+      if (res.status === 204) return null;
+      var type = res.headers.get('Content-Type') || '';
+      return type.indexOf('json') >= 0 ? res.json() : res.text();
+    });
+  }
+
+  function startSession() {
+    var params = new URLSearchParams({
+      student: state.studentId || '未命名',
+      name: state.studentName || '未命名',
+      title: $('#paper-title').value.trim() || defaultTitle(),
+      subject: $('#subject').value,
+      grade: (state.students.filter(function (c) { return c.id === state.studentId; })[0] || {}).grade || ''
+    });
+    return api('start?' + params.toString(), { method: 'POST', credentials: 'same-origin' });
+  }
+
+  function defaultTitle() {
+    var d = $('#paper-date').value || new Date().toISOString().slice(0, 10);
+    return d + ' 试卷';
+  }
+
+  function uploadPages(statusNode) {
+    var order = ['original', 'student', 'answer'];
+    var total = order.reduce(function (n, r) { return n + state.pages[r].length; }, 0);
+    var done = 0;
+    var chain = Promise.resolve();
+    order.forEach(function (role) {
+      state.pages[role].forEach(function (blob, index) {
+        chain = chain.then(function () {
+          return api('page?id=' + state.sessionId + '&role=' + role + '&page=' + (index + 1) + '&ext=jpg', {
+            method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'image/jpeg' }, body: blob
+          });
+        }).then(function () {
+          done += 1;
+          setStatus(statusNode, '正在上传 ' + done + ' / ' + total + ' 页…');
+        });
+      });
+    });
+    return chain;
+  }
+
+  /* ---------- 核对 ---------- */
+  function enterReview() {
+    var missing = [];
+    if (!state.pages.original.length) missing.push('原卷');
+    if (!state.pages.student.length) missing.push('学生作答');
+    if (!state.pages.answer.length) missing.push('标准答案');
+    if (missing.length) { setStatus($('#status'), '还缺：' + missing.join('、'), true); return; }
+
+    var btn = $('#go-review');
+    btn.disabled = true;
+    setStatus($('#status'), '正在创建本次诊断…');
+    startSession().then(function (data) {
+      state.sessionId = data.id;
+      return uploadPages($('#status'));
+    }).then(function () {
+      setStatus($('#status'), '三份已上传，开始核对。');
+      $('#pane-compose').hidden = true;
+      $('#pane-review').hidden = false;
+      setStep(3);
+      drawPage();
+      drawItems();
+    }).catch(function (err) {
+      setStatus($('#status'), err.message || '上传失败', true);
+    }).then(function () { btn.disabled = false; });
+  }
+
+  function drawPage() {
+    var role = state.view;
+    var pages = state.pages[role];
+    var total = pages.length || 1;
+    if (state.page > total) state.page = total;
+    if (state.page < 1) state.page = 1;
+    $('#page-label').textContent = state.page + ' / ' + total;
+    var img = $('#page-image');
+    var blob = pages[state.page - 1];
+    if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+    if (blob) {
+      var url = URL.createObjectURL(blob);
+      img.dataset.url = url;
+      img.src = url;
+    } else {
+      img.removeAttribute('src');
+      delete img.dataset.url;
+    }
+  }
+
+  function addItem(no) {
+    if (state.items.some(function (i) { return i.n === no; })) return;
+    state.items.push({ n: no, topicId: '', topic: '', verdict: 'right', reason: '', points: 1 });
+    drawItems();
+  }
+
+  function drawItems() {
+    var list = $('#judge-list');
+    list.innerHTML = '';
+    if (!state.items.length) {
+      var hint = el('div', 'judge-empty', '还没有题目。在下面填题号加一题，或用「按题号批量标对」。');
+      list.appendChild(hint);
+      return;
+    }
+    state.items.forEach(function (item, index) {
+      var row = el('div', 'item');
+
+      var head = el('div', 'item-head');
+      head.appendChild(el('div', 'no', item.n));
+
+      var right = el('div', 'verdict');
+      [['right', '对'], ['half', '半对'], ['wrong', '错']].forEach(function (pair) {
+        var b = el('button', null, pair[1]);
+        b.type = 'button';
+        b.dataset.v = pair[0];
+        if (item.verdict === pair[0]) b.classList.add('is-on');
+        b.addEventListener('click', function () {
+          item.verdict = pair[0];
+          Array.prototype.forEach.call(right.children, function (c) { c.classList.toggle('is-on', c === b); });
+        });
+        right.appendChild(b);
+      });
+      head.appendChild(right);
+
+      var del = el('button', 'del', '×');
+      del.type = 'button';
+      del.title = '删掉这题';
+      del.addEventListener('click', function () {
+        state.items.splice(index, 1);
+        drawItems();
+      });
+      head.appendChild(del);
+      row.appendChild(head);
+
+      var mid = el('div', 'mid');
+      var topic = el('input');
+      topic.type = 'text';
+      topic.placeholder = '知识点（可搜索，如 相反数）';
+      topic.value = item.topic;
+      topic.setAttribute('list', 'topic-options');
+      topic.addEventListener('input', function () {
+        item.topic = topic.value;
+        var hit = (state.topics || []).filter(function (t) { return t.n === topic.value; })[0];
+        item.topicId = hit ? hit.i : item.topicId;
+      });
+
+      var reason = el('select');
+      var blank = el('option', null, '错因（可选）');
+      blank.value = '';
+      reason.appendChild(blank);
+      REASONS.forEach(function (r) {
+        var o = el('option', null, r);
+        o.value = r;
+        reason.appendChild(o);
+      });
+      reason.value = item.reason || '';
+      reason.addEventListener('change', function () { item.reason = reason.value; });
+      mid.appendChild(topic);
+      mid.appendChild(reason);
+      row.appendChild(mid);
+
+      list.appendChild(row);
+    });
+  }
+
+  function bulkMark() {
+    var range = (win.prompt('批量标对：填题号范围，如 1-15；也可以用逗号分隔 1,2,5', '1-10') || '').trim();
+    if (!range) return;
+    var numbers = [];
+    range.split(/[,，、\s]+/).forEach(function (part) {
+      var m = part.match(/^(\d+)\s*[-–~]\s*(\d+)$/);
+      if (m) {
+        var a = +m[1], b = +m[2];
+        for (var i = Math.min(a, b); i <= Math.max(a, b); i++) numbers.push(String(i));
+      } else if (/^\S+$/.test(part)) {
+        numbers.push(part);
+      }
+    });
+    numbers.forEach(function (n) { if (!state.items.some(function (i) { return i.n === n; })) state.items.push({ n: n, topicId: '', topic: '', verdict: 'right', reason: '', points: 1 }); });
+    drawItems();
+  }
+
+  function loadTopics() {
+    if (state.topics) return Promise.resolve(state.topics);
+    return fetch('data/topics.json').then(function (r) { return r.json(); }).then(function (list) {
+      state.topics = list.map(function (t) { return { i: t.i, n: t.n }; });
+      var dl = document.createElement('datalist');
+      dl.id = 'topic-options';
+      state.topics.slice(0, 4000).forEach(function (t) {
+        var o = document.createElement('option');
+        o.value = t.n;
+        dl.appendChild(o);
+      });
+      document.body.appendChild(dl);
+      return state.topics;
+    }).catch(function () { return []; });
+  }
+
+  /* ---------- 保存与报告 ---------- */
+  function save() {
+    if (!state.items.length) { setStatus($('#save-status'), '至少录一题再保存。', true); return; }
+    var btn = $('#save');
+    btn.disabled = true;
+    setStatus($('#save-status'), '正在保存…');
+    api('save?id=' + state.sessionId, {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ verdicts: state.items.filter(function (i) { return i.n; }), note: $('#paper-note').value.trim() })
+    }).then(function () {
+      setStatus($('#save-status'), '已保存。');
+      return api('get?id=' + state.sessionId, { credentials: 'same-origin' });
+    }).then(function (record) {
+      showReport(record);
+      loadHistory();
+    }).catch(function (err) {
+      setStatus($('#save-status'), err.message || '保存失败', true);
+    }).then(function () { btn.disabled = false; });
+  }
+
+  function pct(score, total) {
+    if (!total) return 0;
+    return Math.round((score / total) * 1000) / 10;
+  }
+
+  function showReport(record) {
+    state.report = record;
+    if (record.student && record.student !== state.studentId) {
+      state.studentId = record.student;
+      state.studentName = record.student_name || state.studentName;
+      var sel = $('#student');
+      var has = Array.prototype.some.call(sel.options, function (o) { return o.value === record.student; });
+      if (has) sel.value = record.student;
+      loadHistory();
+    }
+    var body = $('#report-body');
+    body.innerHTML = '';
+    var verdicts = record.verdicts || [];
+    var score = record.score || 0;
+    var total = record.total || verdicts.length;
+    var rate = pct(score, total);
+
+    var head = el('div', 'report-head');
+    var left = el('div');
+    left.appendChild(el('h2', null, record.title || '试卷诊断'));
+    left.appendChild(el('div', 'meta',
+      (record.student_name || '') + ' · ' + subjectName(record.subject) + ' · ' + (record.created_at || '').slice(0, 10)));
+    if (record.note) left.appendChild(el('div', 'meta', '总评：' + record.note));
+    var big = el('div', 'score-big', String(rate) + '%');
+    big.appendChild(el('small', null, '得分 ' + score + ' / ' + total + ' 题'));
+    head.appendChild(left);
+    head.appendChild(big);
+    body.appendChild(head);
+
+    var wrong = verdicts.filter(function (v) { return v.verdict === 'wrong'; });
+    var half = verdicts.filter(function (v) { return v.verdict === 'half'; });
+    var right = verdicts.filter(function (v) { return v.verdict === 'right'; });
+
+    var grid = el('div', 'report-grid');
+
+    var summary = el('div', 'panel');
+    summary.appendChild(el('h3', null, '这次卷子的情况'));
+    var ul = el('ul');
+    ul.appendChild(el('li', null, '共 ' + verdicts.length + ' 题：对 ' + right.length + '，半对 ' + half.length + '，错 ' + wrong.length));
+    var weakest = {};
+    verdicts.forEach(function (v) {
+      if (v.verdict === 'right') return;
+      var key = v.topic || '未标注知识点';
+      weakest[key] = (weakest[key] || 0) + 1;
+    });
+    var top = Object.keys(weakest).sort(function (a, b) { return weakest[b] - weakest[a]; }).slice(0, 5);
+    if (top.length) ul.appendChild(el('li', null, '最需要补的：' + top.map(function (k) { return k + '（' + weakest[k] + ' 题）'; }).join('、')));
+    else ul.appendChild(el('li', null, '这次没有错题，可以试着加一档难度再测。'));
+    summary.appendChild(ul);
+    grid.appendChild(summary);
+
+    var reasons = el('div', 'panel');
+    reasons.appendChild(el('h3', null, '错因分布'));
+    var counts = {};
+    verdicts.forEach(function (v) {
+      if (v.verdict === 'right') return;
+      var r = v.reason || '未标注';
+      counts[r] = (counts[r] || 0) + 1;
+    });
+    var ru = el('ul');
+    var rk = Object.keys(counts);
+    if (rk.length) rk.forEach(function (k) { ru.appendChild(el('li', null, k + '：' + counts[k] + ' 题')); });
+    else ru.appendChild(el('li', null, '还没有标错因。'));
+    reasons.appendChild(ru);
+    grid.appendChild(reasons);
+    body.appendChild(grid);
+
+    var table = el('table', 'verdicts');
+    var thead = el('thead');
+    var tr = el('tr');
+    ['题号', '判定', '知识点', '错因'].forEach(function (t) { tr.appendChild(el('th', null, t)); });
+    thead.appendChild(tr);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    verdicts.forEach(function (v) {
+      var row = el('tr');
+      row.appendChild(el('td', null, v.n));
+      var label = v.verdict === 'right' ? '对' : v.verdict === 'half' ? '半对' : '错';
+      var cell = el('td', 'v-' + v.verdict, label);
+      row.appendChild(cell);
+      var topicCell = el('td');
+      if (v.topicId) {
+        var a = el('a', null, v.topic || v.topicId);
+        a.href = 'explore/#' + v.topicId;
+        topicCell.appendChild(a);
+      } else {
+        topicCell.textContent = v.topic || '—';
+      }
+      row.appendChild(topicCell);
+      row.appendChild(el('td', null, v.reason || '—'));
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    body.appendChild(table);
+
+    $('#pane-review').hidden = true;
+    $('#pane-compose').hidden = true;
+    $('#pane-report').hidden = false;
+    showShareState(record);
+    setStep(4);
+    $('#pane-report').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function subjectName(code) {
+    return ({ math: '数学', chinese: '语文', english: '英语', physics: '物理', chemistry: '化学', biology: '生物',
+      history: '历史', geography: '地理', science: '科学', morality: '道德与法治' })[code] || '试卷';
+  }
+
+  /* ---------- 只读分享 ---------- */
+  function showShareState(record) {
+    var token = record.share_token || '';
+    $('#share-create').hidden = !!token;
+    $('#share-revoke').hidden = !token;
+    $('#share-link').hidden = !token;
+    $('#share-status').textContent = '';
+    if (token) $('#share-url').value = win.location.origin + '/diagnostics/s/' + token;
+  }
+
+  function bindShare() {
+    $('#share-create').addEventListener('click', function () {
+      if (!state.report || !state.report.id) { setStatus($('#share-status'), '先保存这次诊断。', true); return; }
+      var btn = this;
+      btn.disabled = true;
+      setStatus($('#share-status'), '正在生成…');
+      api('share?id=' + encodeURIComponent(state.report.id), { method: 'POST', credentials: 'same-origin' })
+        .then(function (data) {
+          state.report.share_token = data.token;
+          showShareState(state.report);
+          setStatus($('#share-status'), '已生成，复制发给对方即可。');
+        })
+        .catch(function (err) { setStatus($('#share-status'), err.message || '生成失败', true); })
+        .then(function () { btn.disabled = false; });
+    });
+    $('#share-revoke').addEventListener('click', function () {
+      if (!state.report || !state.report.id) return;
+      if (!win.confirm('撤销后这条链接立即失效，确定吗？')) return;
+      var btn = this;
+      btn.disabled = true;
+      api('unshare?id=' + encodeURIComponent(state.report.id), { method: 'POST', credentials: 'same-origin' })
+        .then(function () {
+          state.report.share_token = '';
+          showShareState(state.report);
+          setStatus($('#share-status'), '已撤销。');
+        })
+        .catch(function (err) { setStatus($('#share-status'), err.message || '撤销失败', true); })
+        .then(function () { btn.disabled = false; });
+    });
+    $('#share-copy').addEventListener('click', function () {
+      var input = $('#share-url');
+      input.select();
+      var done = function () { setStatus($('#share-status'), '已复制。'); };
+      if (win.navigator.clipboard && win.navigator.clipboard.writeText) {
+        win.navigator.clipboard.writeText(input.value).then(done, function () { document.execCommand('copy'); done(); });
+      } else { document.execCommand('copy'); done(); }
+    });
+  }
+
+  /* ---------- 记录 ---------- */
+  function loadHistory() {
+    var box = $('#history-list');
+    if (!state.studentId) { box.innerHTML = '<p class="hint">先选一个学生，这里会列出他的每一次试卷诊断。</p>'; return; }
+    api('list?student=' + encodeURIComponent(state.studentId), { credentials: 'same-origin' })
+      .then(function (rows) {
+        box.innerHTML = '';
+        if (!rows.length) { box.innerHTML = '<p class="hint">这个学生还没有试卷诊断记录。</p>'; return; }
+        rows.forEach(function (r) {
+          var btn = el('button', 'rec');
+          btn.type = 'button';
+          btn.appendChild(el('b', null, r.title || '未命名试卷'));
+          var pages = 0;
+          try { var p = typeof r.pages === 'string' ? JSON.parse(r.pages) : (r.pages || {}); pages = (p.student || 0); } catch (e) { pages = 0; }
+          btn.appendChild(el('small', null, (r.created_at || '').slice(0, 10) + ' · ' + subjectName(r.subject) + (pages ? ' · ' + pages + ' 页' : '')));
+          if (r.status === 'done' && r.total) {
+            btn.appendChild(el('div', 'rate', pct(r.score, r.total) + '%'));
+          } else {
+            btn.appendChild(el('div', 'rate', '未保存'));
+          }
+          btn.addEventListener('click', function () {
+            api('get?id=' + r.id, { credentials: 'same-origin' }).then(showReport);
+          });
+          box.appendChild(btn);
+        });
+      })
+      .catch(function () { box.innerHTML = '<p class="hint">记录没读出来。</p>'; });
+  }
+
+  /* ---------- 步骤条 ---------- */
+  function setStep(n) {
+    Array.prototype.forEach.call(document.querySelectorAll('#steps li'), function (li) {
+      var step = +li.dataset.step;
+      li.classList.toggle('is-on', step === n);
+      li.classList.toggle('is-done', step < n);
+    });
+  }
+
+  /* ---------- 绑定 ---------- */
+  function bind() {
+    $('#student').addEventListener('change', onStudentChange);
+    Array.prototype.forEach.call(document.querySelectorAll('.drop input'), function (input) {
+      input.addEventListener('change', function () {
+        var role = input.closest('.drop').dataset.role;
+        setStatus($('#status'), '正在处理 ' + role + ' 的文件…');
+        collectFiles(role, input.files).then(function () {
+          setStatus($('#status'), '');
+          if (state.pages.original.length && state.pages.student.length && state.pages.answer.length) setStep(3);
+          else setStep(2);
+        }).catch(function (err) {
+          setStatus($('#status'), err.message || '文件处理失败', true);
+        });
+      });
+    });
+    $('#go-review').addEventListener('click', enterReview);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.viewer-tabs button'), function (btn) {
+      btn.addEventListener('click', function () {
+        state.view = btn.dataset.view;
+        state.page = 1;
+        Array.prototype.forEach.call(document.querySelectorAll('.viewer-tabs button'), function (b) {
+          b.classList.toggle('is-on', b === btn);
+        });
+        drawPage();
+      });
+    });
+    $('#page-prev').addEventListener('click', function () { state.page -= 1; drawPage(); });
+    $('#page-next').addEventListener('click', function () { state.page += 1; drawPage(); });
+
+    $('#add-item').addEventListener('click', function () {
+      var input = $('#add-no');
+      var no = input.value.trim();
+      if (!no) return;
+      addItem(no);
+      input.value = '';
+      input.focus();
+    });
+    $('#add-no').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); $('#add-item').click(); }
+    });
+    $('#all-right').addEventListener('click', bulkMark);
+    $('#save').addEventListener('click', save);
+    bindShare();
+
+    $('#auto-judge').addEventListener('click', function () {
+      if (!state.sessionId) { win.alert('先把三份传上去。'); return; }
+      setStatus($('#judge-hint'), '正在请求自动判题…');
+      api('auto?id=' + state.sessionId, { method: 'POST', credentials: 'same-origin' })
+        .then(function (data) {
+          (data.items || []).forEach(function (item) { state.items.push(item); });
+          drawItems();
+          setStatus($('#judge-hint'), '自动判题完成，请核对。');
+        })
+        .catch(function () {
+          setStatus($('#judge-hint'), '自动判题还没接上：服务器上还没有可用的视觉模型。先按题号手工录，模型接上后这里会直接出结果。');
+        });
+    });
+  }
+
+  function init() {
+    readStudents();
+    renderStudents();
+    var today = new Date();
+    $('#paper-date').value = today.toISOString().slice(0, 10);
+    bind();
+    loadTopics();
+    onStudentChange();
+    setStep(1);
+
+    var params = new URLSearchParams(win.location.search);
+    var openRecord = params.get('record');
+    if (openRecord) {
+      api('get?id=' + encodeURIComponent(openRecord), { credentials: 'same-origin' })
+        .then(showReport)
+        .catch(function () { setStatus($('#status'), '这次诊断没读出来，可能已经被删除。', true); });
+      return;
+    }
+    var pick = params.get('student');
+    if (pick) {
+      var hit = state.students.filter(function (c) { return c.id === pick; })[0];
+      if (hit) { $('#student').value = hit.id; onStudentChange(); }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})(window);
