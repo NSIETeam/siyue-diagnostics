@@ -1,0 +1,25 @@
+[Unit]
+Description=Siyue campus learning diagnostics
+After=network.target
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=siyue-diagnostics
+WorkingDirectory=/opt/siyue-diagnostics/current
+ExecStart=/usr/bin/python3 -B /opt/siyue-diagnostics/current/app.py
+Environment=PYTHONPATH=/opt/siyue-diagnostics/current/lib
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+MemoryMax=160M
+Restart=on-failure
+RestartSec=2
+[Install]
+WantedBy=multi-user.target
