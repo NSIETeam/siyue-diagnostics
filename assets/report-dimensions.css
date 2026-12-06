@@ -1,0 +1,60 @@
+.report-dimensions {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line, #d1d5db);
+  border-radius: 12px;
+  background: var(--bg-elev, #fff);
+}
+.report-dimensions h2 { margin: 0 0 12px; }
+.dimension-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 12px 20px;
+  align-items: center;
+}
+.dimension-row { padding: 7px 0; border-bottom: 1px solid var(--line, #d1d5db); }
+.dimension-row summary, .dimension-scale summary { cursor: pointer; }
+.dimension-focus { margin: 0 0 4px; font-weight: 600; }
+.dimension-note { margin-inline-start: .65em; overflow-wrap: anywhere; }
+.dimension-activity { margin: 4px 0 0 1em; font-size: .9rem; }
+.dimension-edit { margin-top: 1rem; }
+.dimension-edit summary { cursor: pointer; }
+.dimension-observation { margin-top: 14px; border-top: 1px solid var(--line, #d1d5db); padding-top: 10px; }
+.observation-row {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.observation-row input, .observation-row select { box-sizing: border-box; min-width: 0; width: 100%; font: inherit; }
+@media (max-width: 540px) {
+  .dimension-layout { grid-template-columns: 1fr; }
+  .observation-row { grid-template-columns: 4em minmax(0, 1fr); }
+  .observation-row input { grid-column: 1 / -1; }
+}
+@media print {
+  .report-dimensions { color: #000; }
+  .dimension-edit { display: none; }
+  .dimension-row { break-inside: avoid; }
+}
+.dimension-chart {
+  width: 100%;
+  max-width: 20rem;
+  margin: 0 auto;
+  text-align: center;
+}
+.dimension-chart svg { display: block; width: 100%; height: auto; }
+.dimension-chart figcaption, .dimension-scale { margin: 4px 0; font-size: .85rem; }
+.dimension-scale p { margin: 4px 0; text-align: start; }
+.dimension-grid, .dimension-target, .dimension-current { fill: none; }
+.dimension-grid { stroke: var(--line, #9ca3af); }
+.dimension-target { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.dimension-current { stroke: #24796d; stroke-width: 2; }
+.dimension-current-point { fill: #24796d; stroke: #fff; stroke-width: 1.2; }
+.dimension-axis-label { fill: currentColor; font-size: 14px; }
+@media print {
+  .dimension-chart { break-inside: avoid; }
+  .dimension-current { stroke: #111; }
+  .dimension-current-point { fill: #111; }
+}
