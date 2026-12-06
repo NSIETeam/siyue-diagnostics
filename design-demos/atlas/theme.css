@@ -1,0 +1,26 @@
+:root{--accent:#243879;--heading:#111e45;--rule:#c1c9db;--ink:#1b2545;--lime:#dcf783;--v2-line:var(--rule)}
+body.edition-two{background:#f6f8fc;color:var(--ink)}
+.edition-two .site-header{border-color:var(--rule)}
+.edition-two .shell{max-width:1440px;padding:26px clamp(14px,3.8vw,55px) 48px}
+.intro,.report-cover{background-color:#142955;background-image:linear-gradient(#a4c3fa13 1px,transparent 1px),linear-gradient(90deg,#a4c3fa13 1px,transparent 1px);background-size:24px 24px;border-radius:3px}
+.intro{min-height:272px;align-items:center;grid-template-columns:.85fr 1.15fr;gap:clamp(12px,3vw,45px);padding:28px clamp(24px,3.5vw,60px);margin-bottom:28px}
+.intro-copy{padding:0}.intro-copy h1{font-size:clamp(40px,4.7vw,71px);letter-spacing:-.07em}.intro-copy p{color:#d3def9;max-width:none;margin:12px 0 22px}
+.sample-link{color:#152e55;background:var(--lime);border:0;border-radius:2px;padding:10px 14px}.sample-link:hover{background:#f1ffc4;color:#16263c}
+.intro-map{display:block;padding:8px 0 0;background:none;mask-image:none;border-block:1px solid #7e96bd85}
+.map-labels{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;color:#ccdcf5;font:500 12px/1.4 var(--font);letter-spacing:.1em}
+.map-field{height:152px}.map-lines path{stroke:#a9bfea;stroke-width:1.6}.map-lines circle{fill:var(--lime)}
+.map-node{background:#223e71;border:1px solid #8da4c9;border-radius:3px;font-size:clamp(12px,1vw,15px);padding:9px 11px;color:#fff}
+.map-node.current{background:var(--lime);border-color:var(--lime);color:#162e4d;box-shadow:0 0 0 4px #dbf68521}
+.edition-two .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:2px solid #263c68;border-left:1px solid var(--rule)}
+.edition-two .pick{background:#fbfcfe;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;border:0;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);min-height:105px;padding:16px 18px;align-content:center;border-radius:0;box-shadow:none;color:var(--heading)}
+.edition-two .pick .subject-icon{grid-area:1/2/3/3;align-self:start;background:none;color:#496594;width:28px;height:28px}
+.edition-two .pick strong,.edition-two .pick small{margin:0}.edition-two .pick small{margin-top:6px;color:#54647e}
+.edition-two .pick:hover,.edition-two .pick:focus-visible{background:#e7edf9;transform:none;box-shadow:none}
+.edition-two .report-cover{padding:30px clamp(20px,4vw,55px)}.edition-two .report-cover h1{font-size:clamp(29px,3.7vw,55px)}
+.sample-meta span{color:var(--lime);border-color:#adc47a}.atlas-flow{display:flex;align-items:center;gap:0;margin:20px 0 0}
+.atlas-flow>*{position:relative;background:#203f74;color:#fbfcff;border:1px solid #99b0db;border-radius:2px;padding:6px 12px;font-size:14px}
+.atlas-flow>*+*{margin-left:22px}.atlas-flow>*+*:before{content:"";position:absolute;left:-23px;top:50%;width:22px;border-top:1px solid #b7c7e5}
+.atlas-flow b{background:var(--lime);color:#192d4f;border-color:var(--lime)}
+.edition-two .sample-panel{border-radius:0;border-top:2px solid #243b6d}.edition-two .rel-column{border-radius:1px;background:#e9eef8}.edition-two .rel-column.focus{background:#243879}
+@media(max-width:900px){.edition-two .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.intro{padding:22px;grid-template-columns:.65fr 1fr}.map-node{padding:7px 5px;font-size:12px}.map-node.current{font-size:14px;padding:8px}}
+@media(max-width:650px){.intro{display:block;padding:19px 16px;margin-bottom:21px}.intro-copy h1{font-size:40px}.intro-copy p{margin:6px 0 12px;font-size:14px}.sample-link{padding:7px 11px;min-height:38px}.intro-map{margin-top:16px}.map-field{height:93px}.map-node,.map-node.current{font-size:12px;padding:5px}.map-labels{letter-spacing:0}.edition-two .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.edition-two .pick{padding:10px;min-height:75px}.edition-two .pick .subject-icon{width:20px;height:20px}.edition-two .pick .subject-icon svg{width:18px;height:18px}.atlas-flow>*{font-size:12px;padding:4px}.atlas-flow>*+*{margin-left:10px}.atlas-flow>*+*:before{left:-11px;width:10px}}
