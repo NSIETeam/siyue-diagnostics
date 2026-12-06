@@ -1,0 +1,36 @@
+:root{--accent:#872e32;--heading:#292322;--rule:#cac1b6;--ink:#302926;--v2-line:var(--rule);--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif}
+body.edition-two{background:#faf8f2;color:var(--ink)}
+.edition-two .site-header{background:#faf8f2;border-bottom:1px solid var(--rule)}
+.edition-two .shell,.edition-two .sample-shell{max-width:1230px;padding-top:clamp(27px,3.5vw,55px)}
+.intro{display:grid;grid-template-columns:1.35fr .7fr;gap:clamp(18px,4vw,60px);position:relative;align-items:center;min-height:232px;padding:22px 0 26px;margin:0 0 26px;border-top:4px solid #322b29;border-bottom:1px solid #796f66;background:transparent;color:var(--ink);border-radius:0}
+.book-title h1{font:800 clamp(52px,6.6vw,100px)/1.1 var(--serif);letter-spacing:-.08em;color:var(--heading)}
+.book-title p{font-size:16px;margin-top:17px;color:#635a54}
+.folio-excerpt{border:0;border-left:1px solid #c4b8ac;padding:0 0 0 clamp(14px,2.7vw,45px);color:#822f35;display:block}
+.folio-excerpt>span{font-size:13px;color:#822f35;font-weight:700}.folio-excerpt h2{font:700 clamp(20px,2.1vw,31px)/1.35 var(--serif);color:#34231f;margin:6px 0}
+.folio-excerpt p{font-size:13px;color:#675c54}.folio-excerpt svg{display:block;width:min(100%,310px);height:54px;margin-top:9px}
+.folio-excerpt:hover{background:#f0ece2;color:#812a30}
+.edition-two .step-head h1,.edition-two .sample-panel h2{font-family:var(--serif)}
+.edition-two .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,64px);border-block:2px solid #5b4c43}
+.edition-two .pick{display:flex;flex-direction:row;align-items:center;gap:12px;padding:13px 3px;min-height:59px;border:0;border-bottom:1px solid var(--rule);border-radius:0;color:#322b29;background:transparent;box-shadow:none}
+.edition-two .pick strong{font:700 21px/1.4 var(--serif);margin:0}
+.edition-two .pick small{margin:0 0 0 auto;color:#625b52;font-size:13px}
+.edition-two .pick .subject-icon{background:none;color:#874243;width:25px;height:26px}
+.edition-two .pick:hover,.edition-two .pick:focus-visible{background:#eee9df;transform:none;box-shadow:none}
+.edition-two .report-cover{background:transparent;color:var(--ink);border-radius:0;border-top:4px solid #352d28;border-bottom:1px solid #796f66;padding:30px 21% 26px 0;position:relative}
+.edition-two .report-cover h1{font:700 clamp(36px,4.5vw,63px)/1.2 var(--serif);letter-spacing:-.055em;color:#2e2620}
+.sample-meta,.sample-caption{color:#6b5c50}.sample-meta span{color:#812a30;border-color:#aa7972;border-radius:1px}
+.margin-verdict{position:absolute;right:0;top:28%;border-left:1px solid #ab8e7d;padding:2px 0 2px 22px;color:#812a30}
+.margin-verdict b{display:block;font:600 clamp(32px,3.5vw,51px)/1.1 "Baskerville",serif}.margin-verdict span{font-size:13px}
+.edition-two .report-links a,.edition-two .start-again{border:0;border-bottom:1px solid #a17b6e;border-radius:0}
+.edition-two .sample-panel{border:0;border-top:2px solid #594c45;background:transparent;border-radius:0;padding:16px 0}
+.edition-two .answer-row{border-color:#c8bcad}.edition-two .answer-detail{background:#eeeae0;border-radius:0;color:#49382d}
+.edition-two .rel-column{background:#ece7dc;border-radius:0}.edition-two .rel-column.focus{background:#872e32}
+@media(max-width:680px){.intro{grid-template-columns:1fr;gap:16px;min-height:0;padding:16px 0;margin-bottom:17px}.book-title h1{font-size:53px}.book-title p{margin-top:8px;font-size:14px}.folio-excerpt{border:0;border-top:1px solid var(--rule);padding:12px 0 0;display:grid;grid-template-columns:1fr minmax(80px,30%);gap:0 7px}.folio-excerpt h2{font-size:20px}.folio-excerpt svg{grid-column:2;grid-row:1/4;margin:0;align-self:center}.edition-two .grid{grid-template-columns:1fr;gap:0}.edition-two .pick{min-height:46px;padding:6px 3px}.edition-two .pick strong{font-size:18px}.edition-two .report-cover{padding:20px 0}.margin-verdict{position:static;display:flex;align-items:baseline;gap:10px;border:0;padding:0;margin:12px 0 0}.margin-verdict b{font-size:27px}}
+.sample-panel #sample-score{display:none}
+@media(min-width:1050px){
+  .sample-content>.sample-panel{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px}
+  .sample-content .panel-heading{align-items:start;display:block}
+  .sample-content .panel-heading a{margin-top:12px;display:inline-block;color:var(--accent)}
+  .sample-content .trial p{grid-column:2}
+  .sample-content .trial h2{grid-row:1/3}
+}
