@@ -1,0 +1,519 @@
+"""Same-origin campus diagnosis. The existing printing service owns staff sessions."""
+import hashlib
+import html
+import json
+import mimetypes
+import os
+import re
+import secrets
+import shutil
+import sqlite3
+import uuid
+from contextlib import closing
+from datetime import datetime, timezone, timedelta
+from http import HTTPStatus
+from http.client import HTTPConnection, HTTPException
+from http.cookies import SimpleCookie, CookieError
+from pathlib import Path
+from urllib.parse import parse_qs, urlencode
+
+import bank_search
+
+ROOT = Path(os.environ.get("DIAG_WEB", "/opt/siyue-diagnostics/current/web")).resolve()
+DB = os.environ.get("DIAG_DB", "/var/lib/siyue-diagnostics/activity.sqlite3")
+ORIGIN = os.environ.get("DIAG_ORIGIN", "https://www.siyuejn.com")
+AUTH_PORT = int(os.environ.get("DIAG_AUTH_PORT", "5082"))
+BASE = "/diagnostics/"
+SUBJECTS = dict(math="数学", chinese="语文", english="英语", physics="物理", chemistry="化学",
+                biology="生物", history="历史", geography="地理", science="科学", morality="道德与法治")
+PAPERS = Path(os.environ.get("DIAG_PAPERS", "/var/lib/siyue-diagnostics/papers")).resolve()
+PAPER_ROLES = ("original", "student", "answer")
+PAPER_MAX_PAGE = 6 * 1024 * 1024
+PAPER_MAX_BODY = 320 * 1024
+PAPER_PAGE_EXT = dict(jpg="image/jpeg", png="image/png", pdf="application/pdf")
+DEV = os.environ.get("DIAG_DEV") == "1"
+EVENTS = dict(bank_searched="查找联合题库", report_observation_saved="保存报告观察", practice_printed="打印诊断练习题单", school_paper_updated="更新校卷样本", diagnostic_started="开始诊断", diagnostic_paused="暂存诊断", diagnostic_resumed="继续诊断",
+              diagnostic_completed="完成诊断", diagnostic_abandoned="结束未完成诊断",
+              diagnostic_report_opened="查看诊断报告", report_opened="查看诊断报告",
+              diagnostic_retest_started="开始复测", retest_started="开始复测", student_saved="保存学生登记",
+              lead_added="加入线索池", lead_removed="移出线索池", profile_saved="保存学生档案",
+              wrongbook_printed="打开错题打印", plan_saved="保存补漏计划", question_answered="提交作答",
+              profile_deleted="删除学生档案", backup_exported="导出档案备份", backup_imported="导入档案备份",
+              wrongbook_changed="更新错题本", graph_selected="查看知识点")
+PAGES = {"v2/index.html":"打开新版学情诊断","v2/sample.html":"查看示例诊断报告","v2/paper.html":"打开试卷诊断",
+         "index.html":"打开诊断首页","explore/index.html":"打开知识图谱","diagnose/index.html":"打开高级诊断",
+         "children/history.html":"打开诊断历史","children/index.html":"打开学生档案","wrongbook/index.html":"打开错题本",
+         "finals/index.html":"打开补漏计划","kp/index.html":"打开知识点索引","kp/detail":"打开知识点资料",
+         "leads":"打开线索池","manual":"打开校区操作手册","activity":"查看操作记录"}
+TZ = timezone(timedelta(hours=8))
+
+def database():
+    conn = sqlite3.connect(DB, timeout=5)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def initialize():
+    with closing(database()) as conn, conn:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("""CREATE TABLE IF NOT EXISTS activity (
+                    seq INTEGER PRIMARY KEY, staff TEXT NOT NULL, actor TEXT NOT NULL, event_id TEXT NOT NULL,
+                    action TEXT NOT NULL, subject TEXT NOT NULL, quantity INTEGER, at TEXT NOT NULL,
+                    UNIQUE (staff,event_id))""")
+        conn.execute("CREATE INDEX IF NOT EXISTS activity_staff ON activity(staff,seq DESC)")
+        conn.execute("""CREATE TABLE IF NOT EXISTS paper (
+                    id TEXT PRIMARY KEY, staff TEXT NOT NULL, student TEXT NOT NULL,
+                    student_name TEXT NOT NULL, title TEXT NOT NULL, subject TEXT NOT NULL,
+                    grade TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+                    pages TEXT NOT NULL DEFAULT '{}', status TEXT NOT NULL DEFAULT 'draft',
+                    verdicts TEXT NOT NULL DEFAULT '[]', note TEXT NOT NULL DEFAULT '',
+                    score REAL, total REAL)""")
+        conn.execute("CREATE INDEX IF NOT EXISTS paper_staff ON paper(staff,created_at DESC)")
+        conn.execute("CREATE INDEX IF NOT EXISTS paper_student ON paper(staff,student,created_at DESC)")
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(paper)")}
+        if "share_token" not in cols:
+            conn.execute("ALTER TABLE paper ADD COLUMN share_token TEXT")
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS paper_share_token ON paper(share_token) WHERE share_token IS NOT NULL")
+
+def record(actor, event_id, action, subject="", count=None):
+    with closing(database()) as conn, conn:
+        conn.execute("""INSERT INTO activity(staff,actor,event_id,action,subject,quantity,at) VALUES (?,?,?,?,?,?,?)
+                        ON CONFLICT(staff,event_id) DO NOTHING""",
+                     (actor["id"], actor["name"], event_id, action, subject, count, datetime.now(TZ).isoformat(timespec="seconds")))
+
+def session_token(env):
+    cookies = SimpleCookie()
+    try:
+        cookies.load(env.get("HTTP_COOKIE", ""))
+    except CookieError:
+        return None
+    # The host-only cookie takes precedence over the legacy cookie, matching the printing platform.
+    value = cookies.get("__Host-siyue_web_session") or cookies.get("siyue_print_session")
+    return value.value if value and re.fullmatch(r"[0-9a-fA-F]{64}", value.value) else None
+
+
+def session(env):
+    token = session_token(env)
+    if not token:
+        return 401, None
+    conn = HTTPConnection("127.0.0.1", AUTH_PORT, timeout=5)
+    try:
+        conn.request("GET", "/api/me", headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+        res = conn.getresponse()
+        if res.status in (401, 403):
+            return res.status, None
+        if res.status != 200:
+            return 503, None
+        staff = json.loads(res.read(16000))
+        if staff.get("mustChangePassword"):
+            return 403, None
+        staff_id = str(uuid.UUID(staff["id"]))
+        return 200, {"id":staff_id, "key":hashlib.sha256(("siyue-diagnostic:"+staff_id).encode()).hexdigest()[:32],
+                     "name":str(staff["name"])[:160], "admin":staff.get("role") == "admin"}
+    except (ValueError, KeyError, TypeError, OSError, HTTPException):
+        return 503, None
+    finally:
+        conn.close()
+
+def result(start, code, body=b"", mime="text/plain; charset=utf-8", headers=(), head=False):
+    if isinstance(body,str):
+        body = body.encode()
+    start(f"{code} {HTTPStatus(code).phrase}", [("Content-Type",mime),("Content-Length",str(len(body))),
+          ("Cache-Control","private, no-store"),("X-Content-Type-Options","nosniff"),("X-Robots-Tag","noindex, nofollow"),
+          ("Referrer-Policy","same-origin"), *headers])
+    return [] if head else [body]
+
+def event_input(env):
+    if env.get("HTTP_ORIGIN") != ORIGIN or env.get("HTTP_SEC_FETCH_SITE") not in (None,"same-origin"):
+        return 403, None
+    if env.get("CONTENT_TYPE","").split(";")[0] != "application/json":
+        return 415, None
+    try:
+        size = int(env.get("CONTENT_LENGTH") or "0")
+        if not 1 <= size <= 1024:
+            return 413, None
+        e = json.loads(env["wsgi.input"].read(size))
+        if not isinstance(e,dict) or e.keys()-{"id","event","subject","count"}:
+            return 400, None
+        ident = str(uuid.UUID(e["id"]))
+        name, sub, count = e["event"], e.get("subject",""), e.get("count")
+        if name not in EVENTS or (sub and sub not in SUBJECTS) or not isinstance(sub,str):
+            return 400, None
+        if count is not None and (type(count) is not int or not 0 <= count <= 100000):
+            return 400, None
+        return 200, (ident, name, sub, count)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return 400, None
+
+VERDICTS = ("right", "half", "wrong")
+
+def paper_dir(actor, pid):
+    return PAPERS / actor["id"] / pid
+
+def paper_pages(folder):
+    counts = {}
+    for role in PAPER_ROLES:
+        n = 0
+        while (folder / f"{role}-{n+1}.jpg").is_file() or (folder / f"{role}-{n+1}.png").is_file() or (folder / f"{role}-{n+1}.pdf").is_file():
+            n += 1
+        counts[role] = n
+    return counts
+
+def paper_owned(actor, pid, conn):
+    return conn.execute("SELECT * FROM paper WHERE id=? AND staff=?", (pid, actor["id"])).fetchone()
+
+def paper_text(value, limit):
+    text = re.sub(r"[\x00-\x1f\x7f]", " ", str(value or "")).strip()
+    return text[:limit]
+
+def paper_api(env, action, actor, method, head, reply):
+    query = parse_qs(env.get("QUERY_STRING", "")[:2048])
+    def one(name, default=""):
+        return str((query.get(name) or [default])[0])[:120]
+    if action in ("start", "page", "save", "delete", "share", "unshare") and method != "POST":
+        return reply(405)
+    if action in ("list", "get", "file") and method not in ("GET", "HEAD"):
+        return reply(405)
+
+    if action == "start":
+        if env.get("HTTP_SEC_FETCH_SITE") not in (None, "same-origin"):
+            return reply(403)
+        pid = uuid.uuid4().hex[:12]
+        subject = one("subject")
+        if subject not in SUBJECTS:
+            return reply(400, "学科不正确")
+        row = dict(id=pid, staff=actor["id"], student=paper_text(one("student"), 40) or "未命名",
+                   student_name=paper_text(one("name"), 12) or "未命名",
+                   title=paper_text(one("title"), 40) or "未命名试卷", subject=subject,
+                   grade=paper_text(one("grade"), 8), created_at=datetime.now(TZ).isoformat(timespec="seconds"),
+                   updated_at=datetime.now(TZ).isoformat(timespec="seconds"))
+        folder = paper_dir(actor, pid)
+        folder.mkdir(parents=True, exist_ok=True)
+        with closing(database()) as conn, conn:
+            conn.execute("""INSERT INTO paper(id,staff,student,student_name,title,subject,grade,created_at,updated_at)
+                            VALUES (:id,:staff,:student,:student_name,:title,:subject,:grade,:created_at,:updated_at)""", row)
+        return reply(200, json.dumps({"id": pid}, ensure_ascii=False), "application/json")
+
+    if action == "page":
+        pid = one("id")
+        role = one("role")
+        ext = one("ext").lower()
+        try:
+            page = int(one("page"))
+        except ValueError:
+            return reply(400, "页码不正确")
+        if role not in PAPER_ROLES or ext not in PAPER_PAGE_EXT or not 1 <= page <= 60:
+            return reply(400, "文件参数不正确")
+        if env.get("CONTENT_TYPE", "").split(";")[0] != PAPER_PAGE_EXT[ext]:
+            return reply(415)
+        with closing(database()) as conn:
+            if not paper_owned(actor, pid, conn):
+                return reply(404)
+        try:
+            size = int(env.get("CONTENT_LENGTH") or "0")
+        except ValueError:
+            return reply(411)
+        if not 1 <= size <= PAPER_MAX_PAGE:
+            return reply(413)
+        folder = paper_dir(actor, pid)
+        folder.mkdir(parents=True, exist_ok=True)
+        for stale in folder.glob(f"{role}-{page}.*"):
+            stale.unlink(missing_ok=True)
+        (folder / f"{role}-{page}.{ext}").write_bytes(env["wsgi.input"].read(size))
+        counts = paper_pages(folder)
+        with closing(database()) as conn, conn:
+            conn.execute("UPDATE paper SET pages=?, updated_at=? WHERE id=?", (json.dumps(counts), datetime.now(TZ).isoformat(timespec="seconds"), pid))
+        return reply(200, json.dumps(counts), "application/json")
+
+    if action == "save":
+        pid = one("id")
+        try:
+            size = int(env.get("CONTENT_LENGTH") or "0")
+            if not 1 <= size <= PAPER_MAX_BODY:
+                return reply(413)
+            body = json.loads(env["wsgi.input"].read(size))
+        except ValueError:
+            return reply(400, "内容格式不正确")
+        if not isinstance(body, dict) or body.keys() - {"verdicts", "note"}:
+            return reply(400)
+        raw = body.get("verdicts")
+        if not isinstance(raw, list) or len(raw) > 200:
+            return reply(400)
+        verdicts, earned, total = [], 0.0, 0.0
+        for item in raw:
+            if not isinstance(item, dict):
+                return reply(400)
+            n = paper_text(item.get("n"), 12)
+            verdict = item.get("verdict")
+            if not n or verdict not in VERDICTS:
+                return reply(400)
+            points = item.get("points")
+            points = 1.0 if not isinstance(points, (int, float)) or not 0 < points <= 100 else float(points)
+            verdicts.append(dict(n=n, topicId=paper_text(item.get("topicId"), 40), topic=paper_text(item.get("topic"), 60),
+                                 verdict=verdict, reason=paper_text(item.get("reason"), 80), points=points))
+            total += points
+            earned += points if verdict == "right" else points / 2 if verdict == "half" else 0
+        with closing(database()) as conn, conn:
+            if not paper_owned(actor, pid, conn):
+                return reply(404)
+            conn.execute("""UPDATE paper SET verdicts=?, note=?, score=?, total=?, status='done', updated_at=?
+                            WHERE id=?""", (json.dumps(verdicts, ensure_ascii=False), paper_text(body.get("note"), 400),
+                                            round(earned, 2), round(total, 2), datetime.now(TZ).isoformat(timespec="seconds"), pid))
+        return reply(200, "{}", "application/json")
+
+    if action in ("share", "unshare"):
+        pid = one("id")
+        if env.get("HTTP_SEC_FETCH_SITE") not in (None, "same-origin"):
+            return reply(403)
+        with closing(database()) as conn, conn:
+            if not paper_owned(actor, pid, conn):
+                return reply(404)
+            if action == "share":
+                token = secrets.token_urlsafe(18)
+                conn.execute("UPDATE paper SET share_token=? WHERE id=? AND staff=?", (token, pid, actor["id"]))
+                return reply(200, json.dumps({"token": token, "url": BASE + "s/" + token}, ensure_ascii=False), "application/json")
+            conn.execute("UPDATE paper SET share_token=NULL WHERE id=? AND staff=?", (pid, actor["id"]))
+            return reply(200, "{}", "application/json")
+
+    if action == "delete":
+        pid = one("id")
+        with closing(database()) as conn, conn:
+            if not paper_owned(actor, pid, conn):
+                return reply(404)
+            conn.execute("DELETE FROM paper WHERE id=? AND staff=?", (pid, actor["id"]))
+        shutil.rmtree(paper_dir(actor, pid), ignore_errors=True)
+        return reply(204)
+
+    if action == "list":
+        student = one("student")
+        sql = "SELECT id,student,student_name,title,subject,grade,created_at,status,pages,score,total FROM paper WHERE staff=?"
+        args = [actor["id"]]
+        if student:
+            sql += " AND student=?"
+            args.append(student)
+        with closing(database()) as conn:
+            rows = conn.execute(sql + " ORDER BY created_at DESC LIMIT 60", args).fetchall()
+        return reply(200, json.dumps([dict(r) for r in rows], ensure_ascii=False), "application/json")
+
+    if action == "get":
+        with closing(database()) as conn:
+            row = paper_owned(actor, one("id"), conn)
+        if not row:
+            return reply(404)
+        data = dict(row)
+        data["verdicts"] = json.loads(data["verdicts"] or "[]")
+        data["pages"] = json.loads(data["pages"] or "{}")
+        return reply(200, json.dumps(data, ensure_ascii=False), "application/json")
+
+    if action == "file":
+        pid, role, page = one("id"), one("role"), one("page")
+        if role not in PAPER_ROLES or not page.isdigit():
+            return reply(404)
+        with closing(database()) as conn:
+            if not paper_owned(actor, pid, conn):
+                return reply(404)
+        for ext, mime in PAPER_PAGE_EXT.items():
+            path = paper_dir(actor, pid) / f"{role}-{page}.{ext}"
+            if path.is_file():
+                return reply(200, path.read_bytes(), mime)
+        return reply(404)
+
+    return reply(404)
+
+
+def history_page(actor, query):
+    all_staff = actor["admin"] and query.get("scope")==["all"]
+    try:
+        before = max(1, min(int(query.get("before",["0"])[0]) or (2**63-1), 2**63-1))
+    except (ValueError, IndexError):
+        before = 2**63-1
+    sql = "SELECT * FROM activity WHERE seq < ?"
+    args = [before]
+    if not all_staff:
+        sql += " AND staff = ?"
+        args.append(actor["id"])
+    with closing(database()) as conn:
+        rows = conn.execute(sql+" ORDER BY seq DESC LIMIT 51",args).fetchall()
+    esc = html.escape
+    title = "全部诊断操作记录" if all_staff else "我的操作记录"
+    links = '<a href="/diagnostics/">返回学情诊断</a>'
+    if actor["admin"]:
+        links += (' · <a href="./">只看自己</a>' if all_staff else ' · <a href="?scope=all">查看所有账号</a>')
+    cells = []
+    for row in rows[:50]:
+        label = EVENTS.get(row["action"]) or PAGES.get(row["action"],row["action"])
+        values = [row["at"][5:16].replace("T"," "),row["actor"], label,SUBJECTS.get(row["subject"],"—"),
+                  str(row["quantity"]) if row["quantity"] is not None else "—"]
+        cells.append("<tr>"+"".join("<td>"+esc(v)+"</td>" for v in values)+"</tr>")
+    more = ''
+    if len(rows)>50:
+        more = f'<p><a href="?before={rows[49]["seq"]}'+('&amp;scope=all' if all_staff else '')+'">更早的记录</a></p>'
+    return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{title} · 学情诊断</title><style>body{{font:16px/1.55 system-ui,sans-serif;max-width:64rem;margin:2rem auto;padding:0 1rem}}a{{color:inherit}}table{{border-collapse:collapse;width:100%;text-align:left}}th,td{{padding:.55rem .35rem;border-bottom:1px solid #ccc}}.scroll{{overflow-x:auto}}td:first-child{{white-space:nowrap}}</style></head>
+    <body><nav>{links}</nav><h1>{title}</h1><div class="scroll"><table><thead><tr><th>时间（北京时间）</th><th>操作人</th><th>操作</th><th>学科</th><th>数量</th></tr></thead>
+    <tbody>{''.join(cells)}</tbody></table></div>{more}</body></html>'''
+
+POLICY = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+          "font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'")
+
+def inject(page, actor):
+    tag = '<meta name="siyue-diagnostics-user" content="'+actor["key"]+'">'
+    tag += '<style>html[data-diagnostics-pending] body{visibility:hidden!important}html[data-diagnostics-pending]::after{content:"正在验证工作台登录信息…";position:fixed;top:45%;left:0;right:0;text-align:center}</style>'
+    tag += '<script src="/diagnostics/assets/platform.js"></script>'
+    return re.sub(r'<html\b', '<html data-diagnostics-pending',page,count=1,flags=re.I).replace("<head>", "<head>"+tag,1)
+
+SHARE_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{24}$")
+
+SHARE_PAGE = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>试卷诊断报告 · 分享</title><link rel="stylesheet" href="/diagnostics/s/-/share.css"></head>
+<body><main class="share"><div id="app"><p class="loading">正在读取诊断报告…</p></div></main>
+<script src="/diagnostics/s/-/share.js"></script></body></html>"""
+
+def share_route(env, rel, method, head, reply):
+    """只读分享：token 化链接，免登录，不记录操作，不能列目录或写入。"""
+    if not rel.startswith("s/"):
+        return None
+    rest = rel[2:]
+    csp = [("Content-Security-Policy", POLICY)]
+    if rest in ("-/share.js", "-/share.css"):
+        if method not in ("GET", "HEAD"):
+            return reply(405)
+        target = ROOT / "v2" / rest.split("/")[-1]
+        if not target.is_file():
+            return reply(404)
+        mime = "text/javascript; charset=utf-8" if target.suffix == ".js" else "text/css; charset=utf-8"
+        return reply(200, target.read_bytes(), mime, csp)
+    parts = rest.split("/")
+    token = parts[0]
+    if not SHARE_TOKEN_RE.fullmatch(token):
+        return reply(404)
+    if len(parts) > 2 or (len(parts) == 2 and parts[1] not in ("data", "file")):
+        return reply(404)
+    if method not in ("GET", "HEAD"):
+        return reply(405)
+    with closing(database()) as conn:
+        row = conn.execute("SELECT * FROM paper WHERE share_token=? AND status='done'", (token,)).fetchone()
+    if not row:
+        return reply(404)
+    if len(parts) == 2 and parts[1] == "data":
+        data = dict(title=row["title"], student_name=row["student_name"], subject=row["subject"],
+                    grade=row["grade"], created_at=row["created_at"], updated_at=row["updated_at"],
+                    note=row["note"], score=row["score"], total=row["total"],
+                    verdicts=json.loads(row["verdicts"] or "[]"), pages=json.loads(row["pages"] or "{}"))
+        return reply(200, json.dumps(data, ensure_ascii=False), "application/json; charset=utf-8", csp)
+    if len(parts) == 2 and parts[1] == "file":
+        query = parse_qs(env.get("QUERY_STRING", "")[:256])
+        role = str((query.get("role") or [""])[0])
+        page = str((query.get("page") or [""])[0])
+        if role not in PAPER_ROLES or not re.fullmatch(r"[1-9]\d?", page) or int(page) > 60:
+            return reply(404)
+        for ext, mime in PAPER_PAGE_EXT.items():
+            path = paper_dir({"id": row["staff"]}, row["id"]) / f"{role}-{page}.{ext}"
+            if path.is_file():
+                return reply(200, path.read_bytes(), mime, csp)
+        return reply(404)
+    return reply(200, SHARE_PAGE, "text/html; charset=utf-8", csp)
+
+SIGN_IN = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录学情诊断</title><style>body{font:16px/1.65 system-ui,sans-serif;margin:10vh auto;padding:20px;max-width:34rem;color:#161616}
+h1{font-size:1.75rem}nav{display:flex;flex-wrap:wrap;gap:12px}a,button{font:inherit;color:inherit;border:1px solid #222;border-radius:8px;padding:6px 16px;background:white;cursor:pointer;text-decoration:none}
+a{background:#151515;color:white}#status{min-height:1.7rem}</style></head><body><main><h1>登录学情诊断</h1>
+<p>使用校区错题打印账号。在新标签页完成登录，回到本页即可继续。</p><nav><a href="/miniapp/workbench/" target="_blank" rel="noopener">登录工作台账号</a>
+<button id="enter" type="button">已登录，进入诊断</button></nav><p role="status" id="status"></p></main><script src="/diagnostics/login.js"></script></body></html>"""
+
+def application(env, start):
+    path, method = env["PATH_INFO"], env["REQUEST_METHOD"]
+    head = method=="HEAD"
+    def reply(status,body=b"",mime="text/plain; charset=utf-8",headers=()):
+        return result(start,status,body,mime,headers,head)
+    if not path.startswith(BASE):
+        return reply(404)
+    rel = path[len(BASE):]
+    if any(p in (".","..") or p.startswith(".") for p in rel.split("/") if p) or "\\" in rel or "\x00" in rel:
+        return reply(404)
+    api = rel.startswith("api/")
+    if (method not in ("GET","HEAD","POST") or (method=="POST" and rel!="api/events" and not rel.startswith("api/paper/"))):
+        return reply(405)
+    if rel=="login.js" and method in ("GET","HEAD"):
+        return reply(200,(ROOT/rel).read_bytes(),"text/javascript; charset=utf-8")
+    shared = share_route(env, rel, method, head, reply)
+    if shared is not None:
+        return shared
+    if DEV:
+        status, actor = 200, {"id":"00000000-0000-0000-0000-000000000000","key":"dev","name":"本地开发","admin":True}
+    else:
+        status, actor = session(env)
+    document = not rel or rel.endswith(("/","html")) or (not api and "." not in rel.split("/")[-1])
+    if status!=200:
+        if status in (401,403) and (document or rel=="manual.pdf") and not api and method in ("GET","HEAD"):
+            return reply(status,SIGN_IN,"text/html; charset=utf-8",[("Content-Security-Policy",POLICY)])
+        return reply(status,"登录服务暂不可用，请稍后重试。" if status==503 else "")
+    if rel.startswith("api/paper/"):
+        return paper_api(env, rel[len("api/paper/"):], actor, method, head, reply)
+    if rel == "api/bank/search":
+        if method != "GET":
+            return reply(405)
+        if env.get("HTTP_X_DIAGNOSTICS_USER") != actor["key"]:
+            return reply(403)
+        args = env.get("QUERY_STRING", "")
+        if len(args) > 14500:
+            return reply(400)
+        try:
+            params = parse_qs(args, max_num_fields=110)
+            found = bank_search.search(session_token(env), params, ROOT/"data/topics.json", SUBJECTS)
+        except ValueError:
+            return reply(400, "筛选条件无效")
+        return reply(200, json.dumps(found, ensure_ascii=False), "application/json; charset=utf-8")
+    query = parse_qs(env.get("QUERY_STRING","")[:2048])
+    if not rel:
+        query_string = urlencode(parse_qs(env.get("QUERY_STRING", "")[:2048], keep_blank_values=True), doseq=True)
+        location = BASE + "v2/" + ("?" + query_string if query_string else "")
+        return reply(302, headers=[("Location", location)])
+    if api:
+        if rel=="api/session" and method in ("GET","HEAD"):
+            return reply(200,json.dumps({"userKey":actor["key"]}),"application/json")
+        if rel=="api/events" and method=="POST":
+            if env.get("HTTP_X_DIAGNOSTICS_USER")!=actor["key"]:
+                return reply(403)
+            code,event=event_input(env)
+            if event:
+                record(actor,*event)
+                return reply(204)
+            return reply(code)
+        return reply(405 if rel in ("api/session","api/events") else 404)
+    if rel=="activity/":
+        if method=="GET" and "before" not in query:
+            record(actor,str(uuid.uuid4()),"activity")
+        return reply(200,inject(history_page(actor,query),actor),"text/html; charset=utf-8",[("Content-Security-Policy",POLICY)])
+    if rel.endswith("/") or not rel:
+        rel+="index.html"
+    target=(ROOT/rel).resolve()
+    if ROOT not in target.parents:
+        return reply(404)
+    if target.is_dir():
+        return reply(308,headers=[("Location",path+"/")])
+    if not target.is_file() and rel.startswith("kp/") and not target.suffix:
+        target=target.with_suffix(".html")
+    if not target.is_file():
+        return reply(404)
+    if target.suffix==".html":
+        label=PAGES.get(rel) and rel
+        if rel=="children/history.html" and query.get("view")==["leads"]:
+            label="leads"
+        if not label and rel.startswith("kp/"):
+            label="kp/detail"
+        if label and method=="GET":
+            record(actor,str(uuid.uuid4()),label)
+        page = target.read_text(encoding="utf-8")
+        if not DEV:
+            page = inject(page, actor)
+        return reply(200,page,"text/html; charset=utf-8",[("Content-Security-Policy",POLICY)])
+    if rel=="manual.pdf" and method=="GET":
+        record(actor,str(uuid.uuid4()),"manual")
+    return reply(200,target.read_bytes(),mimetypes.guess_type(target.name)[0] or "application/octet-stream")
+
+if __name__ == "__main__":
+    from waitress import serve
+    initialize()
+    serve(application,host="127.0.0.1",port=int(os.environ.get("DIAG_PORT","5097")),threads=8,
+          max_request_body_size=PAPER_MAX_PAGE+64*1024, channel_timeout=60, ident="diagnostics")
+
