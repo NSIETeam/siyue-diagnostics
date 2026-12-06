@@ -1,0 +1,53 @@
+.exam-evidence-content { color: inherit; min-width: 0; }
+.exam-evidence-content p { margin: .35rem 0; }
+.exam-evidence-category { padding: .65rem 0; }
+.exam-evidence-category + .exam-evidence-category,
+.exam-evidence-topic + .exam-evidence-topic { border-top: 1px solid var(--tblr-border-color, #dedede); }
+.exam-evidence-category p, .exam-evidence-note { font-size: .875rem; }
+.exam-evidence-content .exam-evidence-rows { list-style: none; margin: .45rem 0 0; padding: 0; }
+.exam-evidence-content .exam-evidence-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .65rem;
+  margin: 0;
+  padding: .4rem 0;
+  font-size: .875rem;
+  border-top: 1px solid var(--tblr-border-color, #dedede);
+  overflow-wrap: anywhere;
+}
+.exam-evidence-rows a { text-decoration: underline; text-underline-offset: .15em; }
+.exam-evidence-topic > summary { cursor: pointer; padding: .55rem 0; }
+.exam-evidence-details > summary { cursor: pointer; padding: .35rem 0; font-size: .875rem; }
+@media print {
+  .exam-evidence-rows li { break-inside: avoid; }
+  :is(.exam-evidence-topic, .exam-evidence-details, details.exam-evidence-quick-topic)::details-content { content-visibility: visible !important; }
+}
+
+.exam-evidence-quick-topic {
+  padding: .4rem 0;
+  border-top: 1px solid var(--tblr-border-color, #dedede);
+  overflow-wrap: anywhere;
+}
+.exam-evidence-quick-topic > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.exam-evidence-quick-topic h3,
+.exam-evidence-quick-topic h4 { margin: 0; }
+.exam-evidence-quick-categories .exam-evidence-category { padding: .35rem 0; }
+.exam-evidence-quick .exam-evidence-rows { margin: 0; }
+.exam-evidence-quick .exam-evidence-rows li {
+  gap: .1rem .5rem;
+  padding: .2rem 0;
+  border-top: 0;
+}
+.exam-evidence-quick .exam-evidence-details .exam-evidence-rows li {
+  border-top: 1px solid var(--tblr-border-color, #dedede);
+}
+.exam-evidence-quick .exam-evidence-score { white-space: nowrap; }
+.exam-evidence-quick .exam-evidence-note { color:#52606e; margin:.4rem 0 0; font-size:.8rem; }
+.exam-evidence-quick .exam-evidence-score { font-weight:600; }
+@media (min-width:720px) {
+  .exam-evidence-quick-categories {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}
+  .exam-evidence-quick-categories .exam-evidence-category + .exam-evidence-category {border-top:0;}
+}
