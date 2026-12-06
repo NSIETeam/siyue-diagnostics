@@ -1,0 +1,24 @@
+body.edition-two{--font:"Inter","PingFang SC","Microsoft YaHei",sans-serif}
+.edition-two .site-header .site-nav{max-width:1440px;padding-inline:clamp(12px,3.8vw,56px)}
+.edition-two #view:has(>.grid)>.step-head{flex-wrap:wrap;align-items:center}
+.edition-two .home-tools{flex-wrap:wrap;gap:6px}
+.edition-two .home-tools :is(.stage-select,.history-link,.bank-open){font:600 13px/1.35 var(--font);height:40px;min-height:40px;color:var(--accent);background-color:white;border:1px solid var(--rule);border-radius:5px}
+.edition-two .home-tools .stage-select{padding-right:25px}
+.edition-two .history-link,.edition-two .bank-open{padding:7px 12px}
+.edition-two .subject-icon,.edition-two .pick{transition:background .15s,color .15s}
+.edition-two a:focus-visible,.edition-two button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.edition-two .sample-shell{width:min(100%,1150px)}
+.edition-two .sample-panel,.edition-two .report-insights>section{border-color:var(--rule)}
+.edition-two .report-links>a,.edition-two .start-again{background:transparent;color:var(--accent);border-color:var(--rule);min-height:40px;display:inline-flex;align-items:center}
+.edition-two .report-links>a:hover,.edition-two .start-again:hover{background:var(--accent);color:#fff}
+.edition-two .report-insights h2,.edition-two .sample-panel h2{color:var(--heading)}
+.edition-two .ed.on,.edition-two .btn-primary,.edition-two .qopt[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.edition-two .step-head h1{color:var(--heading)}
+.edition-two .rel-column.focus{background:var(--accent);color:white}
+.edition-two .report-insights{overflow-wrap:anywhere}
+@media(max-width:650px){.edition-two .shell,.edition-two .sample-shell{padding-inline:14px}.edition-two .home-tools :is(.stage-select,.history-link,.bank-open){min-height:44px}.edition-two #view:has(>.grid)>.step-head{gap:10px}.edition-two .home-tools{gap:4px}}
+.edition-two details.answer-row{display:block;margin-top:0}
+.edition-two details.answer-row summary{min-height:44px}
+.edition-two details.answer-row .answer-detail{margin-top:8px}
+.edition-two .answer-detail p+p{margin-top:3px}
+@media print{.edition-two .sample-shell .report-cover{background:white;color:#111;border-color:#333}.edition-two .sample-shell .report-cover *{color:#111}.atlas-flow,.margin-verdict,.cover-score{display:none}}
