@@ -1,0 +1,38 @@
+/* 知识点索引、册次目录和知识点资料页。 */
+.kp-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-bottom: 12px; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+.kp-crumb a, .kp-sec a { text-underline-offset: 3px; }
+.kp-crumb .sep { color: #888; }
+.kp-heading { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+.kp-heading > div { flex: 1 1 16rem; min-width: 0; }
+.kp-heading > .btn { flex: none; }
+.kp .kp-info, .kp-practice { margin: 6px 0 0; color: var(--muted); font-size: .92rem; }
+.kp-body { display: grid; gap: 22px 32px; }
+.kp-body > * { min-width: 0; }
+@media (min-width: 740px) {
+  .kp-body:has(aside) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+}
+.kp-sec { padding: 14px 0 18px; border-top: 1px solid var(--line-subtle); }
+.kp-sec h2 { margin: 0 0 7px; font-size: 1.08rem; }
+.kp-sec p { margin: 0 0 6px; }
+.kp-sec ul { margin: 0; padding-left: 1.2em; }
+.kp-sec li { margin: 4px 0; overflow-wrap: anywhere; }
+.kp-sec summary { padding-block: 6px; cursor: pointer; font-weight: 650; }
+.kp-links li + li { margin-top: 10px; }
+.kp-reason { display: block; margin-top: 2px; color: var(--muted); font-size: .88rem; }
+.kp-q { white-space: pre-line; }
+.kp-volume { border-top: 1px solid var(--line-subtle); }
+.kp-volume:last-child { border-bottom: 1px solid var(--line-subtle); }
+.kp-volume summary { list-style: none; min-height: 48px; display: flex; gap: 10px; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; }
+.kp-volume summary::-webkit-details-marker { display: none; }
+.kp-volume summary::after { content: ''; flex: none; width: 7px; height: 7px; margin-right: 6px; border-bottom: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg); }
+.kp-volume[open] > summary::after { transform: rotate(225deg); }
+.kp-chapters { border-top: 1px solid var(--line-subtle); padding: 0 0 14px 12px; }
+.kp-chapters h3 { font-size: 1rem; margin: 12px 0 4px; }
+.kp-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(14rem,100%),1fr)); gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.kp-grid a { display: block; padding: 5px 0; text-decoration: none; overflow-wrap: anywhere; }
+.kp-grid a:hover, .kp-grid a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.kp-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.kp-card { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line-subtle); border-radius: 10px; color: inherit; text-decoration: none; }
+.kp-card:hover { border-color: #111; }
+.kp-card span { color: var(--muted); font-size: .88rem; }
+@media (max-width: 500px) { .kp-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; } }
