@@ -104,7 +104,7 @@
     for (const [id, name] of Object.entries(exams)) form.elements.examType.add(new Option(name, id));
     dialog.querySelector('.bank-switch').append(button('搜索练习题', () => {
       dialog.close();
-      win.CnmBankBrowse.open('', form.elements.examSubject.value || 'math');
+      win.SiyueBankBrowse.open('', form.elements.examSubject.value || 'math');
     }));
     form.addEventListener('submit', event => {event.preventDefault(); run(1, true);});
     form.addEventListener('reset', () => queueMicrotask(() => run(1)));
@@ -122,15 +122,15 @@
     const current = ++turn;
     const subject = examSubject.value, exam = examType.value;
     const tokens = tokenize(q.value);
-    const getTopic = win.CnmBank.getTopic;
+    const getTopic = win.SiyueBank.getTopic;
     status.textContent = '正在读取真题索引…';
     results.replaceChildren();
     try {
-      const data = await win.CnmExamEvidence.examRows('./');
+      const data = await win.SiyueExamEvidence.examRows('./');
       if (current !== turn || !dialog.open) return;
       if (data.unavailable && !data.rows.length) throw new Error('未能读取真题资料');
       const hits = data.rows.filter(row => matches(row, tokens, subject, exam, getTopic));
-      if (audit) win.CnmPlatform?.event('bank_searched', {subject, count:hits.length});
+      if (audit) win.SiyuePlatform?.event('bank_searched', {subject, count:hits.length});
       const totalPages = Math.ceil(hits.length / pageSize);
       const count = hits.length ? '共 ' + hits.length + ' 道 · 第 ' + page + ' / ' + totalPages + ' 页'
         : '没有匹配的真题索引。';
@@ -152,6 +152,6 @@
     }
   }
 
-  win.CnmExamLookup = {open};
+  win.SiyueExamLookup = {open};
   if (typeof module === 'object' && module.exports) module.exports = {tokenize, matches};
 })(typeof window === 'undefined' ? {} : window);

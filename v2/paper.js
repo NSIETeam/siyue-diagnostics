@@ -4,7 +4,7 @@
   'use strict';
 
   var API = 'api/paper/';
-  var STORE_KEY = 'cnmChildren.v1';
+  var STORE_KEY = 'siyueChildren.v1';
   var MAX_EDGE = 1600;
   var JPEG_Q = 0.72;
   var REASONS = ['概念不清', '计算失误', '审题偏差', '步骤缺失', '时间不够', '书写不规范', '其他'];
@@ -31,7 +31,7 @@
     if (text != null) node.textContent = text;
     return node;
   }
-  function store() { return win.CnmStorage || win.localStorage; }
+  function store() { return win.SiyueStorage || win.localStorage; }
   function setStatus(node, text, bad) {
     if (!node) return;
     node.textContent = text || '';
@@ -39,6 +39,18 @@
   }
 
   /* ---------- 学生 ---------- */
+  /* 老版本档案存在 cnm 前缀的键里；首次打开时搬到新键，避免学员名册丢失。 */
+  (function migrateOldKeys() {
+    try {
+      var s = store();
+      var oldV = s.getItem('cnmChildren.v1');
+      if (oldV !== null && s.getItem(STORE_KEY) === null) {
+        s.setItem(STORE_KEY, oldV);
+        s.removeItem('cnmChildren.v1');
+      }
+    } catch (e) { /* 忽略 */ }
+  })();
+
   function readStudents() {
     try {
       var raw = store().getItem(STORE_KEY);

@@ -33,7 +33,7 @@ function load(entries, options = {}) {
     }
   };
   vm.runInNewContext(SOURCE, context, { filename: 'assets/wrongbook.js' });
-  return { api: context.window.CnmWrong, storage };
+  return { api: context.window.SiyueWrong, storage };
 }
 
 function entry(qid, extra) {

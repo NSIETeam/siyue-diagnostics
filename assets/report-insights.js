@@ -17,26 +17,26 @@
     return el;
   }
   function readRecord(owner, key) {
-    return owner && win.CnmChildren?.recordsOf(owner).find(record => record.key === key);
+    return owner && win.SiyueChildren?.recordsOf(owner).find(record => record.key === key);
   }
   function attach(parent, ctx) {
     const record = ctx.record;
-    const {states, buckets} = win.CnmReportKnowledge.classify(record);
+    const {states, buckets} = win.SiyueReportKnowledge.classify(record);
     const focus = [...new Set([...(record.roots || []), ...buckets.weak, ...buckets.shaky])]
       .filter(id => (states[id] === 'weak' || states[id] === 'shaky') && ctx.byId[id]).map(id => ctx.byId[id]);
     const unit = node('div', null, 'report-insights');
     parent.append(unit);
-    unit.append(win.CnmReportKnowledge.render(ctx));
-    win.CnmExamEvidence.report(unit, {topics: focus, subject: record.subject, base: ctx.base, quick: true});
+    unit.append(win.SiyueReportKnowledge.render(ctx));
+    win.SiyueExamEvidence.report(unit, {topics: focus, subject: record.subject, base: ctx.base, quick: true});
     const saved = readRecord(ctx.owner, record.key);
     const answers = record.items || [];
     const saveObservation = saved ? observations => {
       if (!readRecord(ctx.owner, record.key)) return false;
-      const ok = win.CnmChildren.saveRecord(ctx.owner, {key: record.key, observations});
-      if (ok) win.CnmPlatform?.event('report_observation_saved', {subject:record.subject});
+      const ok = win.SiyueChildren.saveRecord(ctx.owner, {key: record.key, observations});
+      if (ok) win.SiyuePlatform?.event('report_observation_saved', {subject:record.subject});
       return ok;
     } : undefined;
-    unit.append(win.CnmReportDimensions.render({topics:focus, subject:record.subject, answers, items:answers,
+    unit.append(win.SiyueReportDimensions.render({topics:focus, subject:record.subject, answers, items:answers,
       questions:ctx.questions, observations:saved?.observations || record.observations || {}, onObservation:saveObservation}));
     if (focus.length) {
       const plan=node('section',null,'insights-lesson');
@@ -67,9 +67,9 @@
     const extras=prerequisiteIds.filter(id=>ctx.byId[id]).map(id=>({...ctx.byId[id],prerequisite:true}));
     const topics=focus.concat(extras);
     const schoolContext={topics:focus,subject:record.subject,grade:record.grade,base:ctx.base,byId:ctx.byId};
-    const sheet=win.CnmReportPractice.render({topics,questions:ctx.questions,
+    const sheet=win.SiyueReportPractice.render({topics,questions:ctx.questions,
       subject:names[record.subject] || record.subject,subjectId:record.subject,grade:record.grade,base:ctx.base,
-      custom:win.CnmSchoolExams.matches({...schoolContext,topics}),
+      custom:win.SiyueSchoolExams.matches({...schoolContext,topics}),
       seenIds:answers.map(a=>a.qid).filter(Boolean),historic:!Array.isArray(record.items)});
     if (ctx.questionsUnavailable) {
       const retry = node('button', '重新加载题库');
@@ -81,11 +81,11 @@
     if (topics.length) unit.append(sheet);
 
     function renderSchool(data) {
-      const publicTerms=win.CnmReportExams.matches(data,record.subject,focus,record.grade).filter(row=>row.paper.category==='school');
+      const publicTerms=win.SiyueReportExams.matches(data,record.subject,focus,record.grade).filter(row=>row.paper.category==='school');
       function refreshSheet() {
-        sheet.updatePracticeSources?.(data,win.CnmSchoolExams.matches({...schoolContext,topics}));
+        sheet.updatePracticeSources?.(data,win.SiyueSchoolExams.matches({...schoolContext,topics}));
       }
-      schoolBox.replaceChildren(win.CnmSchoolExams.render({...schoolContext,publicTerms,onChange:refreshSheet}));
+      schoolBox.replaceChildren(win.SiyueSchoolExams.render({...schoolContext,publicTerms,onChange:refreshSheet}));
       refreshSheet();
     }
 
@@ -113,5 +113,5 @@
       byId || json(base+'data/topics.json').then(rows => Object.fromEntries(rows.map(t=>[t.id,t])))]);
     attach(parent, {record,owner,base,edges:files[0],questions:files[1] || [],questionsUnavailable:files[1] === null,byId:files[2]});
   }
-  win.CnmReportInsights = {attach,historical};
+  win.SiyueReportInsights = {attach,historical};
 })(window);

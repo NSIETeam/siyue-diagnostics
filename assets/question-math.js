@@ -103,5 +103,5 @@
     }
     marked.forEach(replace);
   }
-  win.CnmQuestionMath = {render};
+  win.SiyueQuestionMath = {render};
 })(window);

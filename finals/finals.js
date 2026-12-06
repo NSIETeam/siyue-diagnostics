@@ -1,6 +1,6 @@
 /* 期末 7 天补漏计划：选学科 + 年级，从今天起排 6 天补漏 + 第 7 天复测。
  * 只读 data/topics.json、data/dependencies.json 和本机 localStorage，不上传、不需要账号。
- * 计划存在 localStorage 的 cnmFinals.v1。window.CnmFinals（Node 里 module.exports 同一份，供测试）。 */
+ * 计划存在 localStorage 的 cnmFinals.v1。window.SiyueFinals（Node 里 module.exports 同一份，供测试）。 */
 (function (root) {
   'use strict';
   var KEY = 'cnmFinals.v1';
@@ -121,7 +121,7 @@
     return days;
   }
 
-  /* wrongRows：CnmWrong.list() 的条目；blindRows：CnmBlind.list() 的条目。
+  /* wrongRows：SiyueWrong.list() 的条目；blindRows：SiyueBlind.list() 的条目。
    * 优先级：错题本知识点（错题多的在前）→ 诊断薄弱 / 不稳 → 年级知识点按被依赖度补齐。 */
   function buildPlan(opts) {
     var subject = opts.subject;
@@ -215,7 +215,7 @@
     doneCount: doneCount, practiceHref: practiceHref, retestHref: retestHref
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.CnmFinals = api;
+  root.SiyueFinals = api;
 
   /* ------------------------------------------------------------ 页面 */
   if (typeof document === 'undefined' || !document.getElementById('finals-root')) return;
@@ -243,12 +243,12 @@
   function dateText(d) { return (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + WEEK[d.getDay()]; }
 
   function currentChildId() {
-    var CC = root.CnmChildren;
+    var CC = root.SiyueChildren;
     var cur = CC && CC.current ? CC.current() : null;
     return cur ? cur.id : 'guest';
   }
-  function wrongRows() { return root.CnmWrong ? root.CnmWrong.list(currentChildId()) : []; }
-  function blindRows(subject) { return root.CnmBlind ? root.CnmBlind.list({ subject: subject }) : []; }
+  function wrongRows() { return root.SiyueWrong ? root.SiyueWrong.list(currentChildId()) : []; }
+  function blindRows(subject) { return root.SiyueBlind ? root.SiyueBlind.list({ subject: subject }) : []; }
 
   function gradesOf(subject) {
     var seen = {};
@@ -313,7 +313,7 @@
       wrongRows: wrongRows().filter(function (e) { return (e.subject || 'math') === formState.subject; }),
       blindRows: blindRows(formState.subject)
     });
-    if (savePlan(window.CnmStorage || localStorage, plan)) window.CnmPlatform?.event('plan_saved', { subject: plan.subject });
+    if (savePlan(window.SiyueStorage || localStorage, plan)) window.SiyuePlatform?.event('plan_saved', { subject: plan.subject });
     renderPlan(plan);
   }
 
@@ -353,7 +353,7 @@
       }
       var btn = h('button', {
         type: 'button', class: done ? 'fin-check on' : 'fin-check primary', 'aria-pressed': done ? 'true' : 'false',
-        onclick: function () { plan.done[i] = !plan.done[i]; if (savePlan(window.CnmStorage || localStorage, plan)) window.CnmPlatform?.event('plan_saved', { subject: plan.subject, count: plan.done.filter(Boolean).length }); renderPlan(plan); },
+        onclick: function () { plan.done[i] = !plan.done[i]; if (savePlan(window.SiyueStorage || localStorage, plan)) window.SiyuePlatform?.event('plan_saved', { subject: plan.subject, count: plan.done.filter(Boolean).length }); renderPlan(plan); },
         text: done ? '已完成 ✓' : (i === today ? '完成今天' : '完成这一天')
       });
       return h('section', { class: cls, id: 'day-' + (i + 1) }, title, body, h('div', { class: 'fin-foot' }, btn));
@@ -363,7 +363,7 @@
       type: 'button', id: 'fin-reset',
       onclick: function () {
         if (!confirm('重新生成会清掉当前计划和打卡记录，确定吗？')) return;
-        clearPlan(window.CnmStorage || localStorage);
+        clearPlan(window.SiyueStorage || localStorage);
         formState.subject = plan.subject;
         formState.grade = plan.grade;
         renderForm();
@@ -374,10 +374,10 @@
   }
 
   function show() {
-    var plan = loadPlan(window.CnmStorage || localStorage);
+    var plan = loadPlan(window.SiyueStorage || localStorage);
     if (plan && !isExpired(plan)) { renderPlan(plan); return; }
     if (plan) {
-      clearPlan(window.CnmStorage || localStorage);
+      clearPlan(window.SiyueStorage || localStorage);
       formState.subject = plan.subject;
       renderForm('上一个计划（' + subjectName(plan.subject) + ' · ' + gradeLabel(plan.subject, plan.grade) + '，' + plan.startDate + ' 开始）已经结束，可以重新生成一个。');
       return;

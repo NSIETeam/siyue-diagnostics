@@ -1,7 +1,7 @@
 /* 孩子档案页：添加、编辑、删除孩子，切换当前孩子。数据来自 assets/children.js（localStorage）。 */
 (function () {
   'use strict';
-  var CC = window.CnmChildren;
+  var CC = window.SiyueChildren;
   var listBox = document.getElementById('list');
   var form = document.getElementById('form');
   var nameIn = document.getElementById('f-name');
@@ -146,8 +146,8 @@
     var f = { name: nameIn.value, grade: gradeSel.value, textbook: bookSel.value };
     var res = editing ? CC.update(editing, f) : CC.add(f);
     if (!res.ok) { showError(res.error); return; }
-    window.CnmPlatform?.event('profile_saved');
-    if (!editing && window.cnmTrack) window.cnmTrack('child_added');
+    window.SiyuePlatform?.event('profile_saved');
+    if (!editing && window.siyueTrack) window.siyueTrack('child_added');
     resetForm();
     render();
   });
@@ -209,7 +209,7 @@
     importError.hidden = true;
     try {
       var result = CC.importBackup(pendingBackup, pendingPreview.token);
-      window.CnmPlatform?.event('backup_imported');
+      window.SiyuePlatform?.event('backup_imported');
       clearImport();
       resetForm();
       render();
@@ -236,7 +236,7 @@
       link.download = 'children-backup-' + backup.exportedAt.replace(/[:.]/g, '-') + '.json';
       document.body.appendChild(link);
       link.click();
-      window.CnmPlatform?.event('backup_exported');
+      window.SiyuePlatform?.event('backup_exported');
       exportStatus.className = 'small';
       exportStatus.textContent = '已生成备份文件，请在浏览器下载列表中查看。';
     } catch (e) {

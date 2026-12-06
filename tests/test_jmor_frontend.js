@@ -95,7 +95,7 @@ function loadHome(search) {
     assert.deepStrictEqual(splits, ['上 1', '上 1 · 下 1', '上 1 · 下 1']);
     assert.ok(home.ids.grades.children[0].className.indexOf('is-primary') >= 0);
     assert.ok(home.ids.grades.children.every(function (card) { return card.className.indexOf('is-senior') < 0; }));
-    assert.strictEqual(home.document.title, '道德与法治 · 中小学·高中知识图谱');
+    assert.strictEqual(home.document.title, '道德与法治 · 学情诊断 · 知识图谱');
     assert.ok(home.eyebrow.textContent.indexOf('初中现含七上、七下、八上、八下') >= 0);
     assert.ok(home.eyebrow.textContent.indexOf('九年级未录入') >= 0);
     assert.ok(home.eyebrow.textContent.indexOf('全初中') < 0);

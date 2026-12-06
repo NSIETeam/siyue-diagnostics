@@ -13,7 +13,7 @@ const repeated = topics.find(t => t.id === 'cnm_p001').diagnostic_question;
 function createSearch(fetch) {
   const context = {globalThis: {}, fetch};
   vm.runInNewContext(source, context);
-  return context.globalThis.CnmQuestionSearch;
+  return context.globalThis.SiyueQuestionSearch;
 }
 async function checkSamples(api) {
   const included = await api.search(sample.question);

@@ -76,7 +76,7 @@
     return CN[topic.grade] + '年级' + topic.semester + '册';
   }
   const nav = window.SiteNav;
-  const bank = window.CnmQuestionSearch;
+  const bank = window.SiyueQuestionSearch;
   const form = document.getElementById('atlas-search');
   const input = document.getElementById('atlas-search-input');
   const box = document.getElementById('atlas-results');
@@ -166,7 +166,7 @@
     return hits.map(hit => hit.t);
   }
   function actionMatches({query}) {
-    const actions = window.CnmSearchActions.discover(query).map(action => ({
+    const actions = window.SiyueSearchActions.discover(query).map(action => ({
       kind: 'action', id: action.id, title: action.label, href: action.href, target: action.target,
       node: action.node, exact: action.exact
     }));
@@ -240,7 +240,7 @@
         if (isActive) { active = index; input.setAttribute('aria-activedescendant', option.id); }
         const title = document.createElement('strong');
         title.textContent = row.title;
-        if (row.kind === 'question') window.CnmQuestionMath?.render(title);
+        if (row.kind === 'question') window.SiyueQuestionMath?.render(title);
         option.append(title);
         if (row.detail) {
           const detail = document.createElement('small');
@@ -268,9 +268,9 @@
     const parsed = parseQuery(input.value);
     const wants = kind => !parsed.mode || parsed.mode === kind;
     const actions = wants('action') ? actionMatches(parsed) : [];
-    if (window.CnmBankBrowse && wants('question') && parsed.term) {
+    if (window.SiyueBankBrowse && wants('question') && parsed.term) {
       actions.push({kind:'action', id:'merged-bank', title:'在联合题库查找「'+parsed.term+'」',
-        detail:'学情诊断、思跃共享题库和校区教材', run:() => window.CnmBankBrowse.open(parsed.term, parsed.subject || nav.subject || 'math')});
+        detail:'学情诊断、思跃共享题库和校区教材', run:() => window.SiyueBankBrowse.open(parsed.term, parsed.subject || nav.subject || 'math')});
     }
     const examPrefix = parsed.term.match(/^(济南中考|全国高考|中考|高考|真题)[：:\s]*(.*)$/);
     if (wants('question') && examPrefix) {

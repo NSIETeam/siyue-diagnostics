@@ -37,7 +37,7 @@
     if (next && next !== href) link.setAttribute('href', next);
   });
   if (subject === 'english') {
-    document.title = '英语 · 中小学·高中知识图谱';
+    document.title = '英语 · 学情诊断 · 知识图谱';
     var eye = document.querySelector('.eyebrow');
     if (eye) eye.textContent = '英语：三年级到高中';
     var primary = document.querySelector('.hero-actions a.btn-primary');
@@ -50,7 +50,7 @@
       demo.textContent = '先看一遍演示：四年级上册英语';
     }
   } else if (subject === 'physics') {
-    document.title = '物理 · 中小学·高中知识图谱';
+    document.title = '物理 · 学情诊断 · 知识图谱';
     var peye = document.querySelector('.eyebrow');
     if (peye) peye.textContent = '物理：初中八、九年级 · 高中必修与选择性必修';
     var pprimary = document.querySelector('.hero-actions a.btn-primary');
@@ -63,7 +63,7 @@
       pdemo.textContent = '先看一遍演示：八年级上册物理';
     }
   } else if (subject === 'chinese') {
-    document.title = '语文 · 中小学·高中知识图谱';
+    document.title = '语文 · 学情诊断 · 知识图谱';
     var zeye = document.querySelector('.eyebrow');
     if (zeye) zeye.textContent = '语文：小学一至六年级 · 初中七至九年级 · 高中必修上、下与选必上、中、下 · 统编版';
     var zprimary = document.querySelector('.hero-actions a.btn-primary');
@@ -76,7 +76,7 @@
       zdemo.textContent = '先看一遍演示：一年级上册语文';
     }
   } else if (subject === 'science') {
-    document.title = '小学科学 · 中小学·高中知识图谱';
+    document.title = '小学科学 · 学情诊断 · 知识图谱';
     var seye = document.querySelector('.eyebrow');
     if (seye) seye.textContent = '科学：小学一至六年级 · 教科版';
     var sprimary = document.querySelector('.hero-actions a.btn-primary');
@@ -89,7 +89,7 @@
       sdemo.textContent = '先看一遍演示：一年级上册科学';
     }
   } else if (subject === 'morality') {
-    document.title = '道德与法治 · 中小学·高中知识图谱';
+    document.title = '道德与法治 · 学情诊断 · 知识图谱';
     var meye = document.querySelector('.eyebrow');
     if (meye) meye.textContent = '道德与法治：小学与初中 · 统编版 · 只列出已录入册次';
     var mprimary = document.querySelector('.hero-actions a.btn-primary');
@@ -102,7 +102,7 @@
       mdemo.textContent = '先看一遍演示：一年级上册道德与法治';
     }
   } else if (subject === 'history') {
-    document.title = '历史 · 中小学·高中知识图谱';
+    document.title = '历史 · 学情诊断 · 知识图谱';
     var heye = document.querySelector('.eyebrow');
     if (heye) heye.textContent = '历史：初中七至九年级 · 高中必修（纲要上下）与选择性必修 · 统编版';
     var hprimary = document.querySelector('.hero-actions a.btn-primary');
@@ -115,7 +115,7 @@
       hdemo.textContent = '先看一遍演示：七年级上册历史';
     }
   } else if (subject === 'geography') {
-    document.title = '地理 · 中小学·高中知识图谱';
+    document.title = '地理 · 学情诊断 · 知识图谱';
     var geye = document.querySelector('.eyebrow');
     if (geye) geye.textContent = '地理：初中七至八年级 · 高中必修第一、二册和选择性必修第一、二、三册 · 人教版';
     var gprimary = document.querySelector('.hero-actions a.btn-primary');
@@ -128,7 +128,7 @@
       gdemo.textContent = '先看一遍演示：七年级上册地理';
     }
   } else if (subject === 'biology') {
-    document.title = '生物 · 中小学·高中知识图谱';
+    document.title = '生物 · 学情诊断 · 知识图谱';
     var beye = document.querySelector('.eyebrow');
     if (beye) beye.textContent = '生物：初中七至八年级 · 高中必修1、2和选择性必修1、2、3 · 人教版';
     var bprimary = document.querySelector('.hero-actions a.btn-primary');
@@ -141,7 +141,7 @@
       bdemo.textContent = '先看一遍演示：七年级上册生物';
     }
   } else if (subject === 'chemistry') {
-    document.title = '化学 · 中小学·高中知识图谱';
+    document.title = '化学 · 学情诊断 · 知识图谱';
     var ceye = document.querySelector('.eyebrow');
     if (ceye) ceye.textContent = '化学：初中九年级 · 高中必修第一、二册和选择性必修第一、二、三册 · 人教版';
     var cprimary = document.querySelector('.hero-actions a.btn-primary');
@@ -196,10 +196,10 @@
     var box = document.getElementById('blind-home');
     var list = document.getElementById('blind-home-list');
     var actions = document.getElementById('blind-home-actions');
-    if (!box || !list || !actions || !window.CnmBlind) return;
+    if (!box || !list || !actions || !window.SiyueBlind) return;
     var nameOf = {};
     (allTopics || []).forEach(function (t) { nameOf[t.id] = t.name; });
-    var rows = window.CnmBlind.list({ subject: subject, limit: 8 });
+    var rows = window.SiyueBlind.list({ subject: subject, limit: 8 });
     if (!rows.length) {
       box.hidden = true;
       list.replaceChildren();
@@ -213,7 +213,7 @@
       li.className = 'blind-home-item';
       var name = document.createElement('a');
       name.className = 'blind-home-name';
-      name.href = window.CnmBlind.diagnoseHref([row.id], row.subject || subject);
+      name.href = window.SiyueBlind.diagnoseHref([row.id], row.subject || subject);
       name.textContent = nameOf[row.id] || row.id;
       li.appendChild(name);
       var meta = document.createElement('span');
@@ -225,17 +225,17 @@
       list.appendChild(li);
     });
     actions.replaceChildren();
-    var cur = window.CnmChildren && window.CnmChildren.current && window.CnmChildren.current();
+    var cur = window.SiyueChildren && window.SiyueChildren.current && window.SiyueChildren.current();
     var all = document.createElement('a');
     all.className = 'btn';
-    all.href = window.CnmBlind.historyHref(cur && cur.id, 'children/');
+    all.href = window.SiyueBlind.historyHref(cur && cur.id, 'children/');
     all.textContent = '查看全部盲区';
     actions.appendChild(all);
     var weakIds = rows.filter(function (r) { return r.status === 'weak'; }).slice(0, 5).map(function (r) { return r.id; });
     if (weakIds.length) {
       var re = document.createElement('a');
       re.className = 'btn btn-primary';
-      re.href = window.CnmBlind.diagnoseHref(weakIds, subject);
+      re.href = window.SiyueBlind.diagnoseHref(weakIds, subject);
       re.textContent = '再测本页薄弱点';
       actions.appendChild(re);
     }

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ORIGIN = 'https://math.pansgo.com';
+const ORIGIN = 'https://www.siyuejn.com/diagnostics';
 const SITE_TITLE = '中小学知识图谱';
 const OG_IMAGE = ORIGIN + '/assets/og-cover.jpg';
 
@@ -102,7 +102,7 @@ function pageShell({ title, description, canonical, ogType, subject, body, backH
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="${ogType}">
-<meta property="og:site_name" content="中小学·高中知识图谱">
+<meta property="og:site_name" content="学情诊断 · 知识图谱">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
@@ -288,7 +288,6 @@ function relativize(html) {
 
 function write(file, content) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  if (typeof content === 'string' && content.startsWith('<!DOCTYPE html>')) content = relativize(content);
   fs.writeFileSync(file, content);
 }
 
@@ -323,8 +322,13 @@ function main() {
   const counts = Object.fromEntries(SUBJECTS.map(([k]) => [k, bySubject[k].length]));
 
   function writePage(name, html) {
-    // Python 的静态服务器需要 .html 后缀；线上站点继续使用原有的简洁链接。
-    if (local) html = html.replace(/href="\/kp\/([\w-]+)"/g, 'href="/kp/$1.html"');
+    // 本地与生产都输出静态可用的页面：站内链接带 .html，根绝对路径改相对路径
+    // （站点挂在 /diagnostics/ 前缀下，/assets/… 会 404）。
+    if (local) {
+      html = html.replace(/href="\/kp\/([\w-]+)"/g, 'href="/kp/$1.html"');
+      html = html.replace(new RegExp('(' + ORIGIN + '/kp/[\\w-]+)"', 'g'), '$1.html"');
+      html = relativize(html);
+    }
     write(path.join(out, 'kp', name + '.html'), html);
   }
   for (const t of topics) writePage(t.id, topicPage(t, ctx));

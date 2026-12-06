@@ -3,9 +3,9 @@
   'use strict';
   const format = 'cnm.wrongbook.exchange';
   const metaKey = 'cnmWrong.exchange.v1';
-  const storage = () => window.CnmStorage || localStorage;
-  const book = window.CnmWrong;
-  const profiles = window.CnmChildren;
+  const storage = () => window.SiyueStorage || localStorage;
+  const book = window.SiyueWrong;
+  const profiles = window.SiyueChildren;
   const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const maxBytes = 16 * 1024 * 1024;
   const invalid = (message) => {
@@ -186,7 +186,7 @@
     }
     if (changed) {
       all[dest.id] = [...rows.values()].sort((a, b) => a.ts - b.ts);
-      // CnmWrong.record counts a new classroom answer; restoring snapshots must
+      // SiyueWrong.record counts a new classroom answer; restoring snapshots must
       // preserve counts and replace only this bucket in a single storage write.
       try {
         storage().setItem(book.KEY, JSON.stringify(all));

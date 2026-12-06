@@ -57,5 +57,5 @@
   }
   const api = { discover };
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.CnmSearchActions = api;
+  else root.SiyueSearchActions = api;
 })(typeof window === 'undefined' ? globalThis : window);

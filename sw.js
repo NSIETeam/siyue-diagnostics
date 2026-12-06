@@ -3,8 +3,8 @@
  * 改了 SHELL 或 DATA 列表、或数据结构变了，就把 VERSION 加一。 */
 'use strict';
 
-var VERSION = 'v53';
-var CACHE = 'cnm-pwa-' + VERSION;
+var VERSION = 'v54';
+var CACHE = 'siyue-pwa-' + VERSION;
 var SCOPE = self.registration.scope;
 
 var SHELL = [
@@ -128,7 +128,7 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil((async function () {
     var names = await caches.keys();
-    await Promise.all(names.filter(function (n) { return n.indexOf('cnm-pwa-') === 0 && n !== CACHE; }).map(function (n) { return caches.delete(n); }));
+    await Promise.all(names.filter(function (n) { return n.indexOf('siyue-pwa-') === 0 && n !== CACHE; }).map(function (n) { return caches.delete(n); }));
     await self.clients.claim();
   })());
 });

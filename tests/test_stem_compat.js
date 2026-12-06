@@ -32,7 +32,7 @@ function loadChildren(entries) {
     }
   };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/children.js'), 'utf8'), context, { filename: 'assets/children.js' });
-  return { api: context.window.CnmChildren, storage };
+  return { api: context.window.SiyueChildren, storage };
 }
 
 function loadBlind(entries) {
@@ -46,7 +46,7 @@ function loadBlind(entries) {
     }
   };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/blindspots.js'), 'utf8'), context, { filename: 'assets/blindspots.js' });
-  return { api: context.window.CnmBlind, storage };
+  return { api: context.window.SiyueBlind, storage };
 }
 
 function tinyGraph(questions) {
@@ -106,8 +106,8 @@ test('无 prompt 的旧 session：排除 q3/q4，q1/q2 保留；过滤回放不�
 });
 
 test('无 stemRev 的孩子记录：presentRecord / latestStatus 剔除语气结论并标需重测；备份保留原字节', () => {
-  const PROFILE_KEY = 'cnmChildren.v1';
-  const RECORD_KEY = 'cnmChildren.records.v1';
+  const PROFILE_KEY = 'siyueChildren.v1';
+  const RECORD_KEY = 'siyueChildren.records.v1';
   const profiles = {
     v: 1, current: 'c1',
     children: [{ id: 'c1', name: '小测', grade: '二年级', textbook: '人教版', createdAt: '2026-11-01T00:00:00.000Z' }]
@@ -140,7 +140,7 @@ test('无 stemRev 的孩子记录：presentRecord / latestStatus 剔除语气结
 });
 
 test('盲区：无戳旧结论与无 prompt 旧错题不计入语气薄弱；新 stamped 可信', () => {
-  const KEY = 'cnmBlind.local.v1';
+  const KEY = 'siyueBlind.local.v1';
   const { api, storage } = loadBlind({
     [KEY]: JSON.stringify({
       v: 1,

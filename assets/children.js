@@ -1,15 +1,30 @@
 /* 孩子档案：多个孩子、当前孩子、每个孩子的诊断记录。全部保存在本机 localStorage，不上传、不需要账号。
- * 诊断页和档案页共用。window.CnmChildren。 */
+ * 诊断页和档案页共用。window.SiyueChildren。 */
 (function () {
   'use strict';
-  var KEY = 'cnmChildren.v1';
-  var REC_KEY = 'cnmChildren.records.v1';
+  var KEY = 'siyueChildren.v1';
+  var REC_KEY = 'siyueChildren.records.v1';
   var MAX_CHILDREN = 8;
   var MAX_RECORDS = 40;
   var MAX_BACKUP_BYTES = 10 * 1024 * 1024;
   var GRADES = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '七年级', '八年级', '九年级', '高一', '高二', '高三'];
   var TEXTBOOKS = ['人教版', '北师大版', '苏教版', '沪教版', '外研版', '译林版', '其他'];
-  var storage = window.CnmStorage || (typeof localStorage === 'undefined' ? null : localStorage);
+  var storage = window.SiyueStorage || (typeof localStorage === 'undefined' ? null : localStorage);
+
+  /* 老版本用 cnm 前缀存档案；首次打开新版时把旧键搬到新键，避免升级后学员档案丢失。 */
+  (function migrateOldKeys() {
+    if (!storage) return;
+    var pairs = [['cnmChildren.v1', KEY], ['cnmChildren.records.v1', REC_KEY]];
+    try {
+      for (var i = 0; i < pairs.length; i++) {
+        var oldV = storage.getItem(pairs[i][0]);
+        if (oldV !== null && storage.getItem(pairs[i][1]) === null) {
+          storage.setItem(pairs[i][1], oldV);
+          storage.removeItem(pairs[i][0]);
+        }
+      }
+    } catch (e) { /* 隐私模式下读写会抛错，忽略即可 */ }
+  })();
 
   function read(k, fallback) {
     try { var v = JSON.parse(storage.getItem(k)); return v == null ? fallback : v; } catch (e) { return fallback; }
@@ -216,7 +231,7 @@
     }
     if (!profiles.children.length && !history.guest?.length) throw new Error('还没有可导出的孩子档案。');
     return {
-      format: 'cn-math-taxonomy.children',
+      format: 'siyue-diagnostics.children',
       version: 1,
       exportedAt: new Date().toISOString(),
       profiles: profiles,
@@ -288,7 +303,7 @@
     checkSafeKeys(history);
   }
   function checkBackup(backup) {
-    if (!isObject(backup) || backup.format !== 'cn-math-taxonomy.children') throw new Error('请选择本站导出的档案备份文件。');
+    if (!isObject(backup) || (backup.format !== 'siyue-diagnostics.children' && backup.format !== 'cn-math-taxonomy.children')) throw new Error('请选择本站导出的档案备份文件。');
     if (backup.version !== 1) throw new Error('暂不支持这个备份版本。');
     if (!validDate(backup.exportedAt)) throw new Error('备份导出时间不正确。');
     checkArchive(backup.profiles, backup.records, false);
@@ -394,7 +409,7 @@
     return plan.summary;
   }
 
-  window.CnmChildren = {
+  window.SiyueChildren = {
     GRADES: GRADES, TEXTBOOKS: TEXTBOOKS, MAX_CHILDREN: MAX_CHILDREN,
     list: list, get: get, current: current, setCurrent: setCurrent,
     add: add, update: update, remove: remove, setProgress: setProgress,

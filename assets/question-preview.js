@@ -65,7 +65,7 @@
       if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
     });
     document.body.append(dialog);
-    window.CnmQuestionMath?.render(dialog);
+    window.SiyueQuestionMath?.render(dialog);
     dialog.showModal();
   }
   window.AtlasQuestionPreview = { open };

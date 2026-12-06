@@ -116,10 +116,10 @@ async function testQuickReport() {
   });
   const parent = new Element('div');
   const context = {quick: true, subject: 'math', base: '../'};
-  window.CnmExamEvidence.report(parent, {...context, topics: []});
+  window.SiyueExamEvidence.report(parent, {...context, topics: []});
   assert.equal(fetches, 0);
   assert.equal(find(parent, el => el.textContent === '本次作答尚未识别出可对应真题的薄弱或待巩固知识点。').length, 1);
-  window.CnmExamEvidence.report(parent, {...context, topics: [
+  window.SiyueExamEvidence.report(parent, {...context, topics: [
     {id: 'one', name: '知识点一'}, {id: 'two', name: '知识点二'}, {id: 'missing', name: '暂无样本'}
   ]});
   await new Promise(resolve => setImmediate(resolve));

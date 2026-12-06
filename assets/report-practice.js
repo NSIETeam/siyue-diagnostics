@@ -53,7 +53,7 @@
     function clear() { copy.remove();win.removeEventListener('afterprint',clear);clearPrint=undefined; }
     clearPrint=clear;
     win.addEventListener('afterprint',clear);
-    win.CnmPlatform?.event('practice_printed',{subject});
+    win.SiyuePlatform?.event('practice_printed',{subject});
     try {win.print();} catch(err) {clear();throw err;}
   }
   function render(opts) {
@@ -118,7 +118,7 @@
         }
       }
       for (const {paper,item,url,source} of legacyRows) {
-        if (paper.category!=='school' && !paper.custom && !evidence?.unavailable && win.CnmExamEvidence?.practiceSources) continue;
+        if (paper.category!=='school' && !paper.custom && !evidence?.unavailable && win.SiyueExamEvidence?.practiceSources) continue;
         const topic=opts.topics.find(t=>t.id===item.topicId);
         if (!topic) continue;
         addReference(paper.paperId||paper.sourceId,paper.year+' 年 · '+paper.exam,item.no,source?.label,url,topic.name,
@@ -150,7 +150,7 @@
     }
 
     sheet.updatePracticeSources=(data,custom=[])=>{
-      legacyRows=win.CnmReportExams.matches(data,opts.subjectId,opts.topics,opts.grade)
+      legacyRows=win.SiyueReportExams.matches(data,opts.subjectId,opts.topics,opts.grade)
         .concat(custom.map(row=>({...row,paper:{...row.paper,custom:true}})));
       for (const topic of opts.topics) {
         const slot=drills.get(topic.id);
@@ -168,17 +168,17 @@
         slot.replaceChildren(...variants);
         const empty=emptyNotes.get(topic.id);
         if (empty) empty.hidden=variants.length>0;
-        win.CnmQuestionMath?.render(slot);
+        win.SiyueQuestionMath?.render(slot);
       }
       drawReferences();
     };
 
     async function readEvidence() {
-      if (!win.CnmExamEvidence?.practiceSources || loading) return;
+      if (!win.SiyueExamEvidence?.practiceSources || loading) return;
       loading=true;
       drawReferences();
       try {
-        evidence=await win.CnmExamEvidence.practiceSources({topics:opts.topics,subject:opts.subjectId,base:opts.base});
+        evidence=await win.SiyueExamEvidence.practiceSources({topics:opts.topics,subject:opts.subjectId,base:opts.base});
       } catch {
         evidence={byTopic:new Map(),unavailable:1};
       }
@@ -186,10 +186,10 @@
       if (sheet.isConnected) drawReferences();
     }
 
-    win.CnmQuestionMath?.render(sheet);
+    win.SiyueQuestionMath?.render(sheet);
     sheet.updatePracticeSources(opts.evidence,opts.custom);
     readEvidence();
     return sheet;
   }
-  win.CnmReportPractice={render,choose,printSheet};
+  win.SiyueReportPractice={render,choose,printSheet};
 })(window);

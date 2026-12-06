@@ -327,7 +327,7 @@
     return {rows: [...rows.values()].sort(compareRows), unavailable: results.filter(result => result.status === 'rejected').length};
   }
 
-  win.CnmExamEvidence = {mount, report, practiceSources, examRows};
+  win.SiyueExamEvidence = {mount, report, practiceSources, examRows};
   if (win.document) {
     const detail = document.querySelector('[data-exam-evidence-topic]');
     if (detail) mount(detail, {topics: [{id: detail.dataset.examEvidenceTopic}], subject: detail.dataset.examEvidenceSubject, base: '../', lazy: true});

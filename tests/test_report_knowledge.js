@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 
 global.window = {};
 require('../assets/report-knowledge.js');
-const { classify } = window.CnmReportKnowledge;
+const { classify } = window.SiyueReportKnowledge;
 
 function check(record, expectedStates) {
   const { states, buckets } = classify(record);

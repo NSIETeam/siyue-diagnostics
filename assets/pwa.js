@@ -4,12 +4,12 @@
  * 用户关闭提示后写入 localStorage，不再自动弹出；已经是 standalone（从桌面图标打开）时不显示。 */
 (function () {
   'use strict';
-  if (window.CnmPlatform && window.CnmPlatform.formal) return;
-  var DISMISS_KEY = 'cnmPwa.dismissed.v1';
-  var INSTALLED_KEY = 'cnmPwa.installed.v1';
+  if (window.SiyuePlatform && window.SiyuePlatform.formal) return;
+  var DISMISS_KEY = 'siyuePwa.dismissed.v1';
+  var INSTALLED_KEY = 'siyuePwa.installed.v1';
   var script = document.currentScript;
   var root = script && script.src ? new URL('../', script.src).href : new URL('/', location.href).href;
-  var track = window.cnmTrack || function () {};
+  var track = window.siyueTrack || function () {};
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 隐私模式 */ } }
@@ -86,7 +86,7 @@
     SVG_OPEN +
       '<rect x="6" y="6" width="288" height="88" rx="14" class="pic-bg"/>' +
       '<rect x="24" y="16" width="252" height="22" rx="11" class="pic-field"/>' +
-      '<text x="150" y="31" text-anchor="middle" class="pic-txt" font-size="11.5">math.pansgo.com</text>' +
+      '<text x="150" y="31" text-anchor="middle" class="pic-txt" font-size="11.5">www.siyuejn.com</text>' +
       '<circle cx="150" cy="68" r="19" class="pic-hit"/>' +
       '<g class="pic-line" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
         '<path d="M46 60l-8 8 8 8"/><path d="M96 60l8 8-8 8"/>' +
@@ -117,7 +117,7 @@
       '<path d="M32 74h6q4 0 4-4v-4q0-3 3-3h4" class="pic-icon-line" fill="none" stroke-width="3" stroke-linecap="round"/>' +
       '<rect x="72" y="46" width="206" height="26" rx="8" class="pic-field"/>' +
       '<text x="82" y="63.5" class="pic-txt" font-size="13">知识图谱</text>' +
-      '<text x="72" y="84" class="pic-muted" font-size="10.5">math.pansgo.com</text>' +
+      '<text x="72" y="84" class="pic-muted" font-size="10.5">www.siyuejn.com</text>' +
     '</svg>'
   ];
 

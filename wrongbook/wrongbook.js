@@ -1,8 +1,8 @@
 /* 错题本页：按孩子查看诊断时答错 / 不会的题，可删除、清空，并打印成重做练习页。数据来自 assets/wrongbook.js（localStorage）。 */
 (function () {
   'use strict';
-  var CC = window.CnmChildren;
-  var CW = window.CnmWrong;
+  var CC = window.SiyueChildren;
+  var CW = window.SiyueWrong;
   var GUEST = CW.GUEST;
   var SUBJECT_NAME = CW.SUBJECT_NAME;
   var picker = document.getElementById('picker');
@@ -92,7 +92,7 @@
     print.type = 'button';
     print.id = 'wb-print';
     print.disabled = !printable;
-    print.addEventListener('click', function () { window.CnmPlatform?.event('wrongbook_printed', { count: shown }); window.print(); });
+    print.addEventListener('click', function () { window.SiyuePlatform?.event('wrongbook_printed', { count: shown }); window.print(); });
     bar.appendChild(print);
 
     var withAns = el('label', 'wb-check');
@@ -166,7 +166,7 @@
     del.addEventListener('click', function () { CW.remove(childId, e.qid); render(); });
     info.appendChild(del);
     art.appendChild(info);
-    window.CnmQuestionMath?.render(art);
+    window.SiyueQuestionMath?.render(art);
     return art;
   }
 

@@ -35,5 +35,5 @@
     box.append(element('p','占比按该题整题分值计算。综合题同时考查多个知识点，同一道题的分值只计一次。难度系数以该题实测均分除以题目满分；缺少均分和样本人数的题位暂不估计。'));
     return box;
   }
-  win.CnmReportExams={render,matches};
+  win.SiyueReportExams={render,matches};
 })(window);

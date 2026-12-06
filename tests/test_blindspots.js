@@ -7,7 +7,7 @@ const path = require('path');
 const vm = require('vm');
 
 const SOURCE = fs.readFileSync(path.join(__dirname, '../assets/blindspots.js'), 'utf8');
-const KEY = 'cnmBlind.local.v1';
+const KEY = 'siyueBlind.local.v1';
 let passed = 0;
 
 function test(name, fn) {
@@ -27,7 +27,7 @@ function load(entries) {
     }
   };
   vm.runInNewContext(SOURCE, context, { filename: 'assets/blindspots.js' });
-  return { api: context.window.CnmBlind, storage };
+  return { api: context.window.SiyueBlind, storage };
 }
 
 test('空库时 list 为空', () => {
@@ -156,7 +156,7 @@ test('demo 标记不写入', () => {
 
 test('孩子档案 latestStatus 可并入列表', () => {
   const { api } = load();
-  const contextWindow = { CnmChildren: {
+  const contextWindow = { SiyueChildren: {
     current() { return { id: 'c1', name: '小禾' }; },
     latestStatus() {
       return {
@@ -165,7 +165,7 @@ test('孩子档案 latestStatus 可并入列表', () => {
       };
     }
   }};
-  // reload with CnmChildren present
+  // reload with SiyueChildren present
   const storage = new Map();
   const ctx = {
     window: contextWindow,
@@ -176,7 +176,7 @@ test('孩子档案 latestStatus 可并入列表', () => {
     }
   };
   vm.runInNewContext(SOURCE, ctx, { filename: 'assets/blindspots.js' });
-  const rows = ctx.window.CnmBlind.list({ subject: 'math' });
+  const rows = ctx.window.SiyueBlind.list({ subject: 'math' });
   assert.equal(rows.length, 1);
   assert.equal(rows[0].id, 'cnm_300');
   assert.equal(rows[0].source, 'child');

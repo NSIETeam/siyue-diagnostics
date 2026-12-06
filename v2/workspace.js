@@ -91,7 +91,7 @@
     const params = new URLSearchParams(location.search);
     if (!document.body.dataset.bankOpened) {
       if (params.has('exam')) {
-        window.CnmExamLookup.open(params.get('exam'), params.get('examSubject'), params.get('examType'));
+        window.SiyueExamLookup.open(params.get('exam'), params.get('examSubject'), params.get('examType'));
       } else if (params.has('bank')) {
         openBank(params.get('bank').slice(0,120),'math');
       }
@@ -99,7 +99,7 @@
     }
     app.querySelector('.history-link')?.after(
       control('联合题库',() => openBank('','math'),'bank-open'),
-      control('中高考真题',() => window.CnmExamLookup.open(),'bank-open')
+      control('中高考真题',() => window.SiyueExamLookup.open(),'bank-open')
     );
   }
   function figure(parent, svg, alt) {
@@ -116,7 +116,7 @@
       const row = node('div',(choice?.key || 'ABCDEFGH'[index]) + '．' + (q?.hideChoiceText && choice?.figure ? '' : text));
       figure(row,choice?.figure,text || '选项配图'); body.append(row);
     });
-    window.CnmQuestionMath.render(body);
+    window.SiyueQuestionMath.render(body);
     return body;
   }
   function printQuestion(item, subject) {
@@ -128,7 +128,7 @@
     const article = node('article',null,'cnm-practice-question');
     article.append(questionBody(item),node('small',[item.sourceLabel,item.sourceRef].join(' · ')));
     sheet.append(header, article);
-    window.CnmReportPractice.printSheet(sheet,subject);
+    window.SiyueReportPractice.printSheet(sheet,subject);
   }
   function bankCard(item, subject) {
     const row = node('details',null,'bank-item'), summary = node('summary');
@@ -136,7 +136,7 @@
     const rawId = item.sourceKey === 'diagnostic' ? item.id : item.id.slice(item.sourceKey.length + 1);
     const refs = (item.sourceRef || '').split(' · ').filter(v => v && v !== rawId);
     const heading = node('strong',item.stem);
-    window.CnmQuestionMath.render(heading);
+    window.SiyueQuestionMath.render(heading);
     summary.append(heading,node('small',[use,item.pointName,
       item.grade ? (typeof item.grade === 'number' ? '' : item.grade) : '', ...refs.slice(0,2)].filter(Boolean).join(' · ')));
     row.append(summary,questionBody(item));
@@ -145,7 +145,7 @@
       details.append(node('summary','答案与解析'));
       if (item.answer != null) details.append(node('p',String(item.answer)));
       if (item.analysis) details.append(node('p',item.analysis));
-      window.CnmQuestionMath.render(details); row.append(details);
+      window.SiyueQuestionMath.render(details); row.append(details);
     }
     const provenance = node('details',null,'bank-provenance');
     provenance.append(node('summary','题源详情'),node('p',[item.sourceLabel,...refs].filter(Boolean).join(' · ')),node('code',rawId));
@@ -186,7 +186,7 @@
       const exam = node('div', null, 'bank-actions bank-switch');
       exam.append(control('检索中高考真题', () => {
         bankDialog.close();
-        window.CnmExamLookup.open('', form.elements.subject.value);
+        window.SiyueExamLookup.open('', form.elements.subject.value);
       }));
       form.before(exam);
       form.after(sources);
@@ -208,9 +208,9 @@
     out.replaceChildren(); status.textContent = term ? '正在检索…' : '输入关键词，同时查询三个题库。';
     if (!term) return;
     try {
-      const data = await window.CnmBank.searchAll(term,{subject,stage:form.elements.stage.value,page});
+      const data = await window.SiyueBank.searchAll(term,{subject,stage:form.elements.stage.value,page});
       if (turn !== searchTurn || !bankDialog.open) return;
-      if (page === 1) window.CnmPlatform?.event('bank_searched',{subject,count:data.items.length});
+      if (page === 1) window.SiyuePlatform?.event('bank_searched',{subject,count:data.items.length});
       const ordering = ['platform','materials','diagnostic'];
       const notes = [];
       for (const key of ordering) {
@@ -236,6 +236,6 @@
       if (turn === searchTurn) status.textContent = '搜索暂时无法完成，请重试。';
     }
   }
-  window.CnmBankBrowse = {open:openBank};
+  window.SiyueBankBrowse = {open:openBank};
   new MutationObserver(refresh).observe(app,{childList:true});
 })();

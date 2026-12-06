@@ -241,7 +241,7 @@
 
   function restoreDepth() {
     try {
-      var saved = (window.CnmSessionStorage || window.sessionStorage).getItem('cnmExplore.depth');
+      var saved = (window.SiyueSessionStorage || window.sessionStorage).getItem('cnmExplore.depth');
       if (saved === '1' || saved === '2' || saved === '3') upDepth = parseInt(saved, 10);
       else if (saved === 'all') upDepth = 'all';
     } catch (error) { /* 隐私模式 */ }
@@ -455,7 +455,7 @@
       box.replaceChildren(el('div', { class: 'detail-empty' },
         el('h1', { text: '选择一个知识点' }),
         el('p', { text: '可以搜索，也可以按年级、册、章展开。选中之后，中间只画它附近的先修，以及后面一层会用到它的知识点。' })));
-      document.title = subject === 'english' ? '知识图谱 · 英语' : subject === 'physics' ? '知识图谱 · 物理' : subject === 'chinese' ? '知识图谱 · 语文' : subject === 'science' ? '知识图谱 · 小学科学' : subject === 'morality' ? '知识图谱 · 道德与法治' : subject === 'history' ? '知识图谱 · 历史' : subject === 'geography' ? '知识图谱 · 地理' : subject === 'biology' ? '知识图谱 · 生物' : subject === 'chemistry' ? '知识图谱 · 化学' : '知识图谱 · 中小学·高中知识图谱';
+      document.title = subject === 'english' ? '知识图谱 · 英语' : subject === 'physics' ? '知识图谱 · 物理' : subject === 'chinese' ? '知识图谱 · 语文' : subject === 'science' ? '知识图谱 · 小学科学' : subject === 'morality' ? '知识图谱 · 道德与法治' : subject === 'history' ? '知识图谱 · 历史' : subject === 'geography' ? '知识图谱 · 地理' : subject === 'biology' ? '知识图谱 · 生物' : subject === 'chemistry' ? '知识图谱 · 化学' : '知识图谱 · 学情诊断 · 知识图谱';
       return;
     }
     var topic = byId.get(selected);
@@ -522,7 +522,7 @@
         answer));
     }
 
-    window.CnmExamEvidence.mount(section('中高考真题题位与分值'), {
+    window.SiyueExamEvidence.mount(section('中高考真题题位与分值'), {
       topics: [topic], subject: subject, base: '../', lazy: true
     });
 
@@ -875,7 +875,7 @@
     if (source === 'user') {
       writeHash(selected);
       closeDrawerIfMobile();
-      window.CnmPlatform?.event('graph_selected', { subject: subject });
+      window.SiyuePlatform?.event('graph_selected', { subject: subject });
     }
     highlight(true);
     renderDetail();
@@ -1278,7 +1278,7 @@
       var value = button.getAttribute('data-depth');
       upDepth = value === 'all' ? 'all' : parseInt(value, 10);
       ancestorsOpen = false;
-      try { (window.CnmSessionStorage || window.sessionStorage).setItem('cnmExplore.depth', value); } catch (error) { /* 忽略 */ }
+      try { (window.SiyueSessionStorage || window.sessionStorage).setItem('cnmExplore.depth', value); } catch (error) { /* 忽略 */ }
       syncDepthButtons();
       renderGraph();
     });
@@ -1297,11 +1297,11 @@
     $('side-collapse').addEventListener('click', function () {
       var collapsed = !document.querySelector('.explore').classList.contains('side-collapsed');
       applySideCollapsed(collapsed);
-      try { (window.CnmStorage || window.localStorage).setItem(SIDE_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch (e) {}
+      try { (window.SiyueStorage || window.localStorage).setItem(SIDE_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch (e) {}
       requestAnimationFrame(fitGraph);
     });
     var savedCollapsed = false;
-    try { savedCollapsed = (window.CnmStorage || window.localStorage).getItem(SIDE_COLLAPSED_KEY) === '1'; } catch (e) {}
+    try { savedCollapsed = (window.SiyueStorage || window.localStorage).getItem(SIDE_COLLAPSED_KEY) === '1'; } catch (e) {}
     applySideCollapsed(savedCollapsed);
     $('btn-zoom-in').addEventListener('click', function () { zoomBy(1.25); });
     $('btn-zoom-out').addEventListener('click', function () { zoomBy(0.8); });
@@ -1379,7 +1379,7 @@
   async function loadQuestions() {
     questionsByTopic = new Map();
     try {
-      var rows = await window.CnmQuestionSearch.load();
+      var rows = await window.SiyueQuestionSearch.load();
       if (!Array.isArray(rows)) return;
       rows.forEach(function (q) {
         if (!q || !q.topicId) return;

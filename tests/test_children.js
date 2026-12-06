@@ -6,8 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const source = fs.readFileSync(path.join(__dirname, '../assets/children.js'), 'utf8');
-const PROFILE_KEY = 'cnmChildren.v1';
-const RECORD_KEY = 'cnmChildren.records.v1';
+const PROFILE_KEY = 'siyueChildren.v1';
+const RECORD_KEY = 'siyueChildren.records.v1';
 let passed = 0;
 
 function test(name, fn) {
@@ -35,7 +35,7 @@ function load(entries, failKey, options = {}) {
     }
   };
   vm.runInNewContext(source, context, { filename: 'assets/children.js' });
-  return { api: context.window.CnmChildren, storage, writes };
+  return { api: context.window.SiyueChildren, storage, writes };
 }
 
 function exported(api) { return JSON.parse(JSON.stringify(api.exportBackup())); }
@@ -86,7 +86,7 @@ test('导出包含全部孩子、当前孩子和四学科完整历史，并带�
   const { api } = load(fixture());
   const before = Date.now();
   const backup = exported(api);
-  assert.equal(backup.format, 'cn-math-taxonomy.children');
+  assert.equal(backup.format, 'siyue-diagnostics.children');
   assert.equal(backup.version, 1);
   assert.ok(Date.parse(backup.exportedAt) >= before && Date.parse(backup.exportedAt) <= Date.now());
   assert.deepStrictEqual(backup.profiles, profiles);
@@ -119,7 +119,7 @@ test('有孩子但没有诊断记录时仍能备份资料', () => {
 });
 
 test('只导出档案和历史，不混入会话、统计或其他站点存储', () => {
-  const entries = { ...fixture(), unrelated: 'private', 'cnmDiagnose.session.v2': '{"seed":"x"}', 'cnmStats.v1': '{}' };
+  const entries = { ...fixture(), unrelated: 'private', 'siyueDiagnose.session.v2': '{"seed":"x"}', 'siyueStats.v1': '{}' };
   const backup = exported(load(entries).api);
   assert.deepStrictEqual(Object.keys(backup).sort(), ['exportedAt', 'format', 'profiles', 'records', 'version']);
   assert.ok(!JSON.stringify(backup).includes('private'));
@@ -301,11 +301,11 @@ test('合并保留扩展字段，且不会写入会话、设置或统计', () =>
   data.profiles.extension = { note: '扩展资料' };
   data.profiles.children[0].custom = { data: [1, 2] };
   data.records['child-a'][0].custom = '扩展记录';
-  const { api, storage, writes } = load({ 'cnmDiagnose.session.v2': '{"seed":"local"}' });
+  const { api, storage, writes } = load({ 'siyueDiagnose.session.v2': '{"seed":"local"}' });
   importInto(api, data);
   assert.deepStrictEqual(stored(storage, PROFILE_KEY), data.profiles);
   assert.deepStrictEqual(stored(storage, RECORD_KEY), data.records);
-  assert.equal(storage.get('cnmDiagnose.session.v2'), '{"seed":"local"}');
+  assert.equal(storage.get('siyueDiagnose.session.v2'), '{"seed":"local"}');
   assert.deepStrictEqual(writes, [RECORD_KEY, PROFILE_KEY]);
 });
 

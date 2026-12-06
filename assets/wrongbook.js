@@ -1,5 +1,5 @@
 /* 错题本：诊断时答错 / 不会的题按孩子收进本机，供错题本页查看、重做、打印。
- * 只读写 localStorage，不上传、不需要账号。题目内容存快照，错题本页不必加载题库。window.CnmWrong。 */
+ * 只读写 localStorage，不上传、不需要账号。题目内容存快照，错题本页不必加载题库。window.SiyueWrong。 */
 (function () {
   'use strict';
   var KEY = 'cnmWrong.v1';
@@ -13,12 +13,12 @@
 
   function read(k, fallback) {
     try {
-      var v = JSON.parse((window.CnmStorage || localStorage).getItem(k));
+      var v = JSON.parse((window.SiyueStorage || localStorage).getItem(k));
       return v == null ? fallback : v;
     } catch (e) { return fallback; }
   }
   function write(k, v) {
-    try { (window.CnmStorage || localStorage).setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+    try { (window.SiyueStorage || localStorage).setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 
   function store() {
@@ -103,7 +103,7 @@
     return write(KEY, s);
   }
 
-  window.CnmWrong = {
+  window.SiyueWrong = {
     KEY: KEY,
     GUEST: GUEST,
     MAX_PER_BUCKET: MAX_PER_BUCKET,

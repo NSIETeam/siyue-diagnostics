@@ -1,15 +1,15 @@
 /* 站内错题盲区汇总：把本机诊断结果里的薄弱 / 不稳按知识点聚合，供首页、诊断页、档案页一键再测。
- * 只读写 localStorage，不上传、不需要账号。window.CnmBlind。 */
+ * 只读写 localStorage，不上传、不需要账号。window.SiyueBlind。 */
 (function () {
   'use strict';
-  var KEY = 'cnmBlind.local.v1';
+  var KEY = 'siyueBlind.local.v1';
   var MAX_TOPICS = 200;
   var SUBJECT_NAME = {
     math: '数学', chinese: '语文', science: '科学',
     morality: '道德与法治', history: '历史', geography: '地理', biology: '生物', chemistry: '化学', english: '英语', physics: '物理'
   };
   var SESSION_KEYS = [
-    { key: 'cnmDiagnose.session.v2', subject: 'math' },
+    { key: 'siyueDiagnose.session.v2', subject: 'math' },
     { key: 'cneDiagnose.session.v2', subject: 'english' },
     { key: 'cnpDiagnose.session.v2', subject: 'physics' },
     { key: 'cncDiagnose.session.v2', subject: 'chinese' },
@@ -23,12 +23,12 @@
 
   function read(k, fallback) {
     try {
-      var v = JSON.parse((window.CnmStorage || localStorage).getItem(k));
+      var v = JSON.parse((window.SiyueStorage || localStorage).getItem(k));
       return v == null ? fallback : v;
     } catch (e) { return fallback; }
   }
   function write(k, v) {
-    try { (window.CnmStorage || localStorage).setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+    try { (window.SiyueStorage || localStorage).setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 
   function subjectOfId(id) {
@@ -176,7 +176,7 @@
   }
 
   function fromChild(subject) {
-    var CC = typeof window !== 'undefined' ? window.CnmChildren : null;
+    var CC = typeof window !== 'undefined' ? window.SiyueChildren : null;
     if (!CC || !CC.current) return {};
     var cur = CC.current();
     if (!cur) return {};
@@ -317,7 +317,7 @@
 
   function clear() { return write(KEY, emptyStore()); }
 
-  window.CnmBlind = {
+  window.SiyueBlind = {
     KEY: KEY,
     SUBJECT_NAME: SUBJECT_NAME,
     SESSION_KEYS: SESSION_KEYS.map(function (x) { return x.key; }),

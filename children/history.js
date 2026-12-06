@@ -1,7 +1,7 @@
 /* 盲区与历史页：汇总本机诊断薄弱 / 不稳知识点，按章一键再测；也列出孩子的诊断记录。 */
 (function () {
   'use strict';
-  var CC = window.CnmChildren;
+  var CC = window.SiyueChildren;
   var picker = document.getElementById('picker');
   var content = document.getElementById('content');
   var SUBJECTS = [['', '全部'], ['math', '数学'], ['chinese', '语文'], ['science', '科学'], ['morality', '道德与法治'], ['history', '历史'], ['geography', '地理'], ['biology', '生物'], ['chemistry', '化学'], ['english', '英语'], ['physics', '物理']];
@@ -44,7 +44,7 @@
   function tag(cls, text) { return el('span', 'badge kid-tag ' + cls, text); }
 
   function retestHref(ids, sub) {
-    if (window.CnmBlind) return window.CnmBlind.diagnoseHref(ids, sub || subjectOfId(ids[0]), '../diagnose/');
+    if (window.SiyueBlind) return window.SiyueBlind.diagnoseHref(ids, sub || subjectOfId(ids[0]), '../diagnose/');
     ids = (ids || []).filter(Boolean);
     var s = sub || subjectOfId(ids[0]);
     var q = 'target=' + ids.map(encodeURIComponent).join(',');
@@ -54,8 +54,8 @@
 
   function enrichInfo(id, info) {
     var row = Object.assign({}, info);
-    if (window.CnmBlind) {
-      var hit = window.CnmBlind.list({}).filter(function (x) { return x.id === id; })[0];
+    if (window.SiyueBlind) {
+      var hit = window.SiyueBlind.list({}).filter(function (x) { return x.id === id; })[0];
       if (hit) {
         row.hits = hit.hits;
         row.wrongs = hit.wrongs;
@@ -92,8 +92,8 @@
     var by = CC.latestStatus(child.id, subjectSel || null);
     var ids = Object.keys(by).filter(function (id) { return by[id].status === 'weak' || by[id].status === 'shaky'; });
     /* 没有孩子记录时，仍展示本机盲区账本（含未建档时的诊断）。 */
-    if (child.id === 'guest' && !ids.length && window.CnmBlind) {
-      window.CnmBlind.list({ subject: subjectSel || null }).forEach(function (row) {
+    if (child.id === 'guest' && !ids.length && window.SiyueBlind) {
+      window.SiyueBlind.list({ subject: subjectSel || null }).forEach(function (row) {
         if (!by[row.id]) {
           by[row.id] = { status: row.status, root: row.root, at: row.at, label: row.label, subject: row.subject };
           ids.push(row.id);
@@ -207,7 +207,7 @@
     var c = Object.assign({}, r.counts);
     var hasEvidence = ['items','weak','mastered','shaky','skipped','unconfirmed'].some(key => Array.isArray(r[key]));
     if (hasEvidence) {
-      const {buckets} = window.CnmReportKnowledge.classify(r);
+      const {buckets} = window.SiyueReportKnowledge.classify(r);
       for (const key of Object.keys(buckets)) c[key] = buckets[key].length;
     }
     var line2 = el('div', 'rec-counts');
@@ -306,8 +306,8 @@
       showStudent();
       drawerTitle.textContent = next.name || child.name || '待登记学生';
       status.textContent = next.inLeadPool ? '学生信息已保存，已加入线索池。' : '学生信息已保存，未加入线索池。';
-      window.CnmPlatform?.event('student_saved', { subject: r.subject });
-      if (leadChanged) window.CnmPlatform?.event(next.inLeadPool ? 'lead_added' : 'lead_removed', { subject: r.subject });
+      window.SiyuePlatform?.event('student_saved', { subject: r.subject });
+      if (leadChanged) window.SiyuePlatform?.event(next.inLeadPool ? 'lead_added' : 'lead_removed', { subject: r.subject });
       if (view === 'leads' && !next.inLeadPool) closeRecord();
     });
     var actions = el('nav', 'record-pane-actions');
@@ -327,14 +327,14 @@
     reportPane.append(el('p', 'muted small', '共答 ' + (r.asked || 0) + ' 题' + (r.mode === 'screen' ? '，整体筛查' : '') + '。'));
     var insights = el('div');
     var reportOpened = false;
-    if (window.CnmReportInsights) reportPane.append(insights);
+    if (window.SiyueReportInsights) reportPane.append(insights);
 
     async function loadInsights() {
       insights.replaceChildren(el('p', 'muted small', '正在加载诊断分析与练习…'));
       try {
         var result = el('div');
         insights.append(result);
-        await window.CnmReportInsights.historical(result, r, child.id, topics);
+        await window.SiyueReportInsights.historical(result, r, child.id, topics);
         insights.firstElementChild.remove();
       } catch {
         var retry = el('button', 'btn btn-outline-primary', '重新加载');
@@ -359,8 +359,8 @@
       }
       if (showReport && !reportOpened) {
         reportOpened = true;
-        window.CnmPlatform?.event('report_opened', {subject:r.subject});
-        if (window.CnmReportInsights) loadInsights();
+        window.SiyuePlatform?.event('report_opened', {subject:r.subject});
+        if (window.SiyueReportInsights) loadInsights();
       }
     }
     selectPane(report, false);
@@ -571,8 +571,8 @@
     var tableScroll = section.querySelector('.record-table-scroll');
     if (tableScroll) tableScroll.scrollLeft = scrollLeft;
     if (refreshWeak && !leads && recordFilter !== 'all') content.append(weakSection({id: recordFilter}));
-    if (refreshWeak && !leads && recordFilter === 'all' && window.CnmBlind) {
-      var local = window.CnmBlind.list({subject: subjectSel || null});
+    if (refreshWeak && !leads && recordFilter === 'all' && window.SiyueBlind) {
+      var local = window.SiyueBlind.list({subject: subjectSel || null});
       if (local.length) {
         var weak = el('section', 'kid-section');
         weak.append(el('h2', null, '本机盲区'));
@@ -604,7 +604,7 @@
   });
   async function importLastReport() {
     // 旧版向导只存最近的报告。标记已经处理的旧报告，使删除历史后不会再导入。
-    var historyStore = window.CnmStorage || (typeof localStorage === 'undefined' ? null : localStorage);
+    var historyStore = window.SiyueStorage || (typeof localStorage === 'undefined' ? null : localStorage);
     var saved = JSON.parse(historyStore.getItem('kg:wizard:lastReport:v1') || 'null');
     if (!saved || saved.runId || !saved.subject || !Number.isFinite(saved.ts) ||
         !Array.isArray(saved.session?.answers) || !Array.isArray(saved.session.targets) || !saved.session.attempts) return;

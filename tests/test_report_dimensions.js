@@ -100,12 +100,12 @@ for (const paper of data.papers) {
   for (const q of paper.items) {assert.strictEqual(ids[q.topicId].name,q.topic);assert(q.score>0 && q.score<=paper.fullScore);}
 }
 const focus=[ids.cnm_006], ctx={subject:'math',byId:ids};
-assert.equal(win.CnmReportExams.matches(data,'english',focus).length,0);
-assert.equal(win.CnmReportExams.matches(data,'math',[]).length,0);
-assert(win.CnmReportExams.matches(data,'math',focus,7).every(r=>!r.paper.grade));
+assert.equal(win.SiyueReportExams.matches(data,'english',focus).length,0);
+assert.equal(win.SiyueReportExams.matches(data,'math',[]).length,0);
+assert(win.SiyueReportExams.matches(data,'math',focus,7).every(r=>!r.paper.grade));
 const fake={subject:'math',school:'测试校',grade:7,term:'上',examType:'期中',paper:'测试卷',source:'验收原卷',year:2024,
   fullScore:100,reviewedTopicIds:['cnm_006'],items:[{no:'1',topicId:'cnm_006',score:4,meanScore:3,students:30}]};
-const S=win.CnmSchoolExams;
+const S=win.SiyueSchoolExams;
 assert.throws(()=>S.validate({...fake,items:[{...fake.items[0],meanScore:5}]},ctx));
 assert.throws(()=>S.validate({...fake,items:[...fake.items,...fake.items]},ctx));
 assert.throws(()=>S.validate({...fake,reviewedTopicIds:['unknown']},ctx));
@@ -113,7 +113,7 @@ const reviewed=S.validate(fake,ctx),miss=S.validate({...fake,year:2025,items:[]}
 const separate=S.validate({...fake,examType:'期末'},ctx);
 const stats=S.stats([reviewed,miss,separate,{...reviewed,reviewedTopicIds:[]}],focus);
 assert.equal(stats[0].hit,1);assert.equal(stats[0].reviewed,2);assert.equal(stats[1].reviewed,1);
-const practice=win.CnmReportPractice.choose([{id:'old',topicId:'x',difficulty:'basic',prompt:'做过'},
+const practice=win.SiyueReportPractice.choose([{id:'old',topicId:'x',difficulty:'basic',prompt:'做过'},
   {id:'a',topicId:'x',difficulty:'basic',prompt:'简单'},{id:'b',topicId:'x',difficulty:'standard',prompt:'巩固'},
   {id:'c',topicId:'x',difficulty:'challenge',prompt:'拓展'}],[{id:'x'}],['old']);
 assert.equal(practice.get('x').map(q=>q.id).join(','),'a,b');

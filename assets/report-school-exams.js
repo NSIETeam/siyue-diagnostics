@@ -2,7 +2,7 @@
 (function (win) {
   'use strict';
   const key='kg:reports:school-papers:v1';
-  const store=()=>win.CnmStorage || win.localStorage;
+  const store=()=>win.SiyueStorage || win.localStorage;
   const read=()=>JSON.parse(store().getItem(key)||'[]');
   const write=papers=>store().setItem(key,JSON.stringify(papers));
   const sameGroup=p=>[p.school,p.subject,p.grade,p.term,p.examType];
@@ -86,7 +86,7 @@
         const merged=new Map(read().map(p=>[id(p),p]));
         clean.forEach(p=>merged.set(id(p),p));
         write([...merged.values()]);draw();ctx.onChange?.();msg.textContent='已保存 '+new Set(clean.map(id)).size+' 套试卷。';
-        win.CnmPlatform?.event('school_paper_updated',{subject:ctx.subject});
+        win.SiyuePlatform?.event('school_paper_updated',{subject:ctx.subject});
       } catch(e){msg.textContent='导入失败。'+e.message;} finally{input.value='';}
     };
     function draw() {
@@ -105,7 +105,7 @@
       if(rows.length)results.append(el('p','历史出现率只描述已核对的可比试卷。难度系数用样本平均得分除以题目满分，值越高表示这批学生得分越容易。'));
       for(const paper of papers){
         const line=el('p',paper.year+' · '+paper.school+' · '+paper.paper+'　'),rm=el('button','移除该卷');rm.type='button';
-        rm.onclick=()=>{try{write(read().filter(p=>id(p)!==id(paper)));draw();ctx.onChange?.();msg.textContent='已移除该卷。';win.CnmPlatform?.event('school_paper_updated',{subject:ctx.subject});}catch{msg.textContent='移除失败。';}};line.append(rm);inventory.append(line);
+        rm.onclick=()=>{try{write(read().filter(p=>id(p)!==id(paper)));draw();ctx.onChange?.();msg.textContent='已移除该卷。';win.SiyuePlatform?.event('school_paper_updated',{subject:ctx.subject});}catch{msg.textContent='移除失败。';}};line.append(rm);inventory.append(line);
       }
     }
     manage.append(summary,status,template,label,msg,inventory);box.append(results,manage);draw();return box;
@@ -121,5 +121,5 @@
         section:'校区原卷标注',prompt:q.practice||''},source:{label:'校区标注 · '+p.source},url}));
     });
   }
-  win.CnmSchoolExams={render,validate,stats,matches};
+  win.SiyueSchoolExams={render,validate,stats,matches};
 })(typeof window==='undefined'?globalThis:window);

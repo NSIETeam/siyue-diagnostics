@@ -11,7 +11,7 @@
   - 改了缓存清单，或数据结构有不兼容的变化，把 `sw.js` 里的 `VERSION` 加一，旧缓存会在激活时删掉。
   - 新增页面或脚本时，要把它加进 `sw.js` 的 `SHELL` 列表才会离线可用。
 - 现场诊断首页通过 `assets/pwa.js` 注册离线缓存，作答时不弹安装提示。知识图谱、档案等页面保留添加到桌面的入口。service worker 可在 HTTPS、localhost 或 127.0.0.1 上注册。
-- 部署：`scripts/deploy-cf.sh` 已把 `sw.js`、`manifest.webmanifest`、`children/` 打进部署包。
+- 部署：`deploy/production/build.py` 在打包时把 `sw.js`、`manifest.webmanifest`、`children/` 一并带上；`scripts/gen-kp-pages.mjs` 重新生成 `kp/` 下全部页面。
 
 ### 添加到桌面的提示（`assets/pwa.js`）
 
@@ -21,13 +21,13 @@
 | iOS Safari（含 iPad） | 没有安装接口。提示条按钮是「怎么添加」，打开图文引导：分享 → 添加到主屏幕 → 添加。iOS 上的 Chrome、微信等内置浏览器不显示（它们的步骤不同） |
 | 已从桌面图标打开（`display-mode: standalone`、`navigator.standalone`） | 不显示任何提示 |
 
-点「暂不」、看完引导点「知道了」、或点过「添加」后，`localStorage` 的 `cnmPwa.dismissed.v1` 记下时间，之后不再自动弹出；页脚会有一个「添加到桌面」链接，想装的人仍能找到。收到 `appinstalled` 后写 `cnmPwa.installed.v1`，入口也不再显示。要重新看到提示，清掉这两个键。
+点「暂不」、看完引导点「知道了」、或点过「添加」后，`localStorage` 的 `siyuePwa.dismissed.v1` 记下时间，之后不再自动弹出；页脚会有一个「添加到桌面」链接，想装的人仍能找到。收到 `appinstalled` 后写 `siyuePwa.installed.v1`，入口也不再显示。要重新看到提示，清掉这两个键。
 
 ## 孩子档案
 
 - 数据都在本机 `localStorage`，不上传，没有账号和云同步。清除浏览器数据或换设备不会保留。
-- `cnmChildren.v1`：`{ current, children: [{ id, name, grade, textbook, createdAt }] }`，最多 8 个，昵称不能重名。
-- `cnmChildren.records.v1`：`{ [childId]: [记录] }`，普通档案保留最近 40 条；备份合并后超过 40 条的档案会保留完整历史，之后保存或移动记录也不会按 40 条截断。一条记录是一次诊断（`key = 学科|seed|目标`），含学科、范围名称、已答题数、薄弱 / 不稳 / 已掌握 / 未测数量、各自的知识点 id 和根因 id。同一次诊断反复打开结果页、更正答案，只更新这一条。
+- `siyueChildren.v1`：`{ current, children: [{ id, name, grade, textbook, createdAt }] }`，最多 8 个，昵称不能重名。
+- `siyueChildren.records.v1`：`{ [childId]: [记录] }`，普通档案保留最近 40 条；备份合并后超过 40 条的档案会保留完整历史，之后保存或移动记录也不会按 40 条截断。一条记录是一次诊断（`key = 学科|seed|目标`），含学科、范围名称、已答题数、薄弱 / 不稳 / 已掌握 / 未测数量、各自的知识点 id 和根因 id。同一次诊断反复打开结果页、更正答案，只更新这一条。
 - 教材版本是档案里的备注：图谱的知识点和章节按人教版编排，目前不按版本筛选内容。
 - 诊断页：开始页、答题页、结果页都有当前孩子切换（也可选「不保存到档案」）。结果页自动保存到当前孩子；换成另一个孩子，会把这条记录一并挪过去。演示模式（`demo=1`）不保存。
 - `children/history.html`：按学科筛选；「现在还薄弱的知识点」把某个孩子所有记录合起来，同一知识点以最近一次结果为准，根因排最前，每项链到知识图谱，并可「再测一次」；下面是逐条诊断记录，可展开、可删除。
@@ -40,7 +40,7 @@
 
 ```json
 {
-  "format": "cn-math-taxonomy.children",
+  "format": "siyue-diagnostics.children",
   "version": 1,
   "exportedAt": "2026-10-28T00:00:00.000Z",
   "profiles": {
@@ -52,7 +52,7 @@
 }
 ```
 
-`profiles` 和 `records` 分别保留 `cnmChildren.v1`、`cnmChildren.records.v1` 的完整内容，包括孩子 ID、创建时间、记录时间、学科、范围和掌握状态等字段。历史记录的知识点名称与薄弱点汇总可由知识点 ID 和记录重新计算，不另存一份。未完成的诊断会话、诊断设置、已见题目和访问统计不属于档案备份。
+`profiles` 和 `records` 分别保留 `siyueChildren.v1`、`siyueChildren.records.v1` 的完整内容，包括孩子 ID、创建时间、记录时间、学科、范围和掌握状态等字段。历史记录的知识点名称与薄弱点汇总可由知识点 ID 和记录重新计算，不另存一份。未完成的诊断会话、诊断设置、已见题目和访问统计不属于档案备份。
 
 换浏览器时，在原浏览器点「导出全部档案」，到新浏览器的档案页选择「导入备份文件」。文件只在浏览器里读取，不上传；支持上述版本 1 的 JSON 备份，最大 10 MB（支持 UTF-8 BOM）。选择文件后显示预览，点击「确认合并导入」才会保存，取消不会写入任何数据。
 
@@ -77,14 +77,14 @@ JSON 文件包含昵称和学习记录，请自行保管。未完成诊断的进
 配置在 `assets/stats-config.js`：
 
 ```js
-window.CNM_STATS = {
+window.SIYUE_STATS = {
   cloudflareToken: '',  // Cloudflare Web Analytics 的 token；填了才加载它的信标脚本
   endpoint: '',         // 自建采集地址；填了就用 sendBeacon 把事件 POST 过去
   onEvent: null         // 可选回调，每个事件调用一次
 };
 ```
 
-`assets/stats.js` 提供 `window.cnmTrack(name, props)`，每个事件的内容是：
+`assets/stats.js` 提供 `window.siyueTrack(name, props)`，每个事件的内容是：
 
 ```json
 { "event": "pageview", "source": "pwa", "path": "/diagnose/", "ts": "2026-10-22T12:00:00.000Z" }
@@ -92,7 +92,7 @@ window.CNM_STATS = {
 
 - `source`：`pwa` 表示从桌面图标打开（`display-mode: standalone` 或 iOS `navigator.standalone`），`web` 表示普通网页访问。`manifest.webmanifest` 的 `start_url` 另外带了 `?source=pwa`，用 URL 参数统计的也能区分入口。
 - 事件：`pageview`、`pwa_launch`（standalone 下一次会话的第一次打开）、`appinstalled`、`return_visit`（本机和上次不在同一天；带 `days_since_first`、`visit_days`）、`install_hint_shown`、`install_prompt_accepted` / `install_prompt_dismissed`、`ios_guide_opened`、`install_hint_closed`、`child_added`。
-- 不收集孩子昵称、年级、答题内容等任何个人信息；事件里只有事件名、来源、页面路径（不含查询参数）和时间。回访用本机 `localStorage` 的 `cnmStats.v1`（首次和最近一次访问日期）判断，没有用户标识。
+- 不收集孩子昵称、年级、答题内容等任何个人信息；事件里只有事件名、来源、页面路径（不含查询参数）和时间。回访用本机 `localStorage` 的 `siyueStats.v1`（首次和最近一次访问日期）判断，没有用户标识。
 - 同一个 `window` 上还会派发 `cnm:track` 事件，可以不改代码、在别处监听。
 
 怎么接：

@@ -12,7 +12,7 @@
   function stageOf(grade) { return grade <= 6 ? '小学' : grade <= 9 ? '初中' : '高中'; }
 
   async function upstream(term, options) {
-    const key = win.CnmPlatform?.userKey();
+    const key = win.SiyuePlatform?.userKey();
     if (!key) throw new Error('校区题库需要工作台登录');
     const url = new URL(api);
     const {subject, stage, page, point, exclude} = options;
@@ -34,13 +34,13 @@
   function fromLocal(q) {
     const topic = topics.get(q.topicId);
     return {id:q.id, sourceKey:'diagnostic', sourceLabel:'学情诊断题库', sourceRef:q.id,
-      originalQuestion:q, stem:q.prompt, subject:subjects[topic?.subject || win.CnmQuestionSearch.subjectOf(q.topicId)],
+      originalQuestion:q, stem:q.prompt, subject:subjects[topic?.subject || win.SiyueQuestionSearch.subjectOf(q.topicId)],
       grade:topic?.grade, pointId:q.topicId, pointName:topic?.name || '', options:(q.choices||[]).map(c=>c.text),
       kind:q.type === 'choice' ? 'choice' : q.type === 'numeric' || q.type === 'text' ? 'fill' : 'reference',
       answer:q.answer, analysis:q.explanation, autoGrade:q.type !== 'self' && q.type !== 'sample'};
   }
   async function localSearch(term, key, stage, page) {
-    const normalized = win.CnmQuestionSearch.normalize(term);
+    const normalized = win.SiyueQuestionSearch.normalize(term);
     const allowed = new Set(), matches = new Set();
     for (const t of topics.values()) {
       if ((t.subject || 'math') !== key || (stage && stageOf(t.grade) !== stage)) continue;
@@ -48,13 +48,13 @@
       if (normalized && (t.name.includes(normalized) || t.id === normalized)) matches.add(t.id);
     }
     const end = page * 12;
-    const rows = await win.CnmQuestionSearch.search(term, {subject:key, topicIds:matches,
+    const rows = await win.SiyueQuestionSearch.search(term, {subject:key, topicIds:matches,
       allowedTopics:topics.size ? allowed : undefined, limit:end+1});
     return {items:rows.slice(end-12,end).map(fromLocal), hasMore:rows.length>end};
   }
   async function searchAll(term, options = {}) {
     const key = subjectKey(options.subject), stage = options.stage || '', page = options.page || 1;
-    const cursor = JSON.stringify([win.CnmPlatform?.userKey(), term, key, stage]);
+    const cursor = JSON.stringify([win.SiyuePlatform?.userKey(), term, key, stage]);
     if (page === 1) { pages.clear(); pages.set(cursor, new Map([[1,[]]])); }
     const history = pages.get(cursor);
     const exclude = history?.get(page) || [];
@@ -75,7 +75,7 @@
       difficulty:'standard', sourceKey:q.sourceKey, sourceRef:q.sourceRef, sourceLabel:q.sourceLabel, sourceUrl:q.sourceUrl};
   }
   async function forTopics(ids, subject) {
-    if (!win.CnmPlatform?.userKey() || !ids.length) return [];
+    if (!win.SiyuePlatform?.userKey() || !ids.length) return [];
     // Include the beginning, middle and end of a large selection without delaying a class for dozens of reads.
     const probes = [...new Set([ids[0],ids[Math.floor(ids.length/2)],ids[ids.length-1]])];
     const result = await Promise.allSettled(probes.map(point => upstream('', {subject,point})));
@@ -86,5 +86,5 @@
     }
     return questions;
   }
-  win.CnmBank = {setCatalog, searchAll, forTopics, getTopic: id => topics.get(id)};
+  win.SiyueBank = {setCatalog, searchAll, forTopics, getTopic: id => topics.get(id)};
 })(window);

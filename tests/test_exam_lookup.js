@@ -21,7 +21,7 @@ const context = {
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/exam-evidence.js'), 'utf8'), context);
 
 (async () => {
-  const api = context.window.CnmExamEvidence;
+  const api = context.window.SiyueExamEvidence;
   const data = await api.examRows('./');
   assert.equal(data.unavailable, 0);
   assert.equal(new Set(data.rows.map(row => row.paper.id + '/' + row.number)).size, data.rows.length);

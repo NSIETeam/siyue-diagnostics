@@ -43,7 +43,7 @@ class CDP {
 const server = http.createServer((req, res) => {
   let file = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   if (file.endsWith('/')) file += 'index.html';
-  if (file === '/assets/stats-config.js') { res.setHeader('Content-Type', 'text/javascript'); res.end('window.CNM_STATS = {};'); return; }
+  if (file === '/assets/stats-config.js') { res.setHeader('Content-Type', 'text/javascript'); res.end('window.SIYUE_STATS = {};'); return; }
   const full = path.resolve(root, '.' + file);
   if (!full.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
   fs.readFile(full, (err, data) => {
@@ -90,9 +90,9 @@ let chrome, source, target, browser;
   const base = 'http://127.0.0.1:' + server.address().port;
   async function page(cdp, pathname='/children/') {
     await cdp.send('Page.navigate', { url: base + pathname });
-    await until(() => cdp.eval('document.readyState === "complete" && !!window.CnmChildren'), 'page load');
+    await until(() => cdp.eval('document.readyState === "complete" && !!window.SiyueChildren'), 'page load');
   }
-  const snapshot = cdp => cdp.eval('({profiles:localStorage.getItem("cnmChildren.v1"),records:localStorage.getItem("cnmChildren.records.v1")})');
+  const snapshot = cdp => cdp.eval('({profiles:localStorage.getItem("siyueChildren.v1"),records:localStorage.getItem("siyueChildren.records.v1")})');
   async function choose(cdp, file) {
     const { root: document } = await cdp.send('DOM.getDocument');
     const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: document.nodeId, selector: '#import-backup' });
@@ -109,12 +109,12 @@ let chrome, source, target, browser;
   await page(source);
   assert.equal(await source.eval('document.getElementById("export-backup").disabled'), true);
   await source.eval(`(() => {
-    CnmChildren.add({name:'小满',grade:'三年级',textbook:'人教版'});
-    CnmChildren.add({name:'小禾',grade:'五年级',textbook:'沪教版'});
-    const kids=CnmChildren.list(); CnmChildren.setCurrent(kids[1].id);
+    SiyueChildren.add({name:'小满',grade:'三年级',textbook:'人教版'});
+    SiyueChildren.add({name:'小禾',grade:'五年级',textbook:'沪教版'});
+    const kids=SiyueChildren.list(); SiyueChildren.setCurrent(kids[1].id);
     ['math','chinese','english','physics'].forEach((subject,i) => {
       const id=['cnm_p001','cnc_p001','cne_p001','cnp_001'][i];
-      CnmChildren.saveRecord(kids[0].id,{key:subject+'|seed|'+id,subject,label:'测试诊断 '+i,mode:'target',asked:8,targets:[id],
+      SiyueChildren.saveRecord(kids[0].id,{key:subject+'|seed|'+id,subject,label:'测试诊断 '+i,mode:'target',asked:8,targets:[id],
         counts:{weak:1,shaky:0,mastered:0,untested:0},weak:[id],roots:[id],shaky:[],mastered:[]});
     });
   })()`);
@@ -148,23 +148,23 @@ let chrome, source, target, browser;
   console.log('PASS: actual JSON download -> isolated browser context -> preview/cancel -> restore -> history/weak points -> idempotent reimport');
 
   await target.eval(`(() => {
-    const p=JSON.parse(localStorage.getItem('cnmChildren.v1'));
-    const r=JSON.parse(localStorage.getItem('cnmChildren.records.v1'));
+    const p=JSON.parse(localStorage.getItem('siyueChildren.v1'));
+    const r=JSON.parse(localStorage.getItem('siyueChildren.records.v1'));
     const first=p.children[0]; p.children=[{...first,grade:'六年级'}];
-    localStorage.setItem('cnmChildren.v1',JSON.stringify({...p,current:first.id}));
+    localStorage.setItem('siyueChildren.v1',JSON.stringify({...p,current:first.id}));
     r[first.id]=[
       {...r[first.id][0],updatedAt:'2026-10-30T00:00:00.000Z',label:'保留本机较新结果'},
       {...r[first.id][1],savedAt:'2026-10-01T00:00:00.000Z',updatedAt:'2026-10-01T00:00:00.000Z',label:'本机旧结果'},
       {...r[first.id][0],key:'local-only',label:'本机独有记录'}
     ];
     delete r[${JSON.stringify(backup.profiles.children[1].id)}];
-    localStorage.setItem('cnmChildren.records.v1',JSON.stringify(r));
-    CnmChildren.add({name:'小禾',grade:'二年级',textbook:'人教版'});
+    localStorage.setItem('siyueChildren.records.v1',JSON.stringify(r));
+    SiyueChildren.add({name:'小禾',grade:'二年级',textbook:'人教版'});
   })()`);
   await page(target); await preview(file);
   assert.ok(await target.eval('document.getElementById("import-children").textContent.includes("小禾（导入）")'));
   // 预览期间由另一页面修改当前孩子，确认必须先停下重新预览。
-  await target.eval('CnmChildren.setCurrent(CnmChildren.list()[1].id)');
+  await target.eval('SiyueChildren.setCurrent(SiyueChildren.list()[1].id)');
   const changed=await snapshot(target);
   await target.eval('document.getElementById("confirm-import").click()');
   assert.ok(await target.eval('document.getElementById("import-error").textContent.includes("重新预览")'));
@@ -190,7 +190,7 @@ let chrome, source, target, browser;
   await target.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'light'}]});
   fs.writeFileSync(path.join(out, 'backup-desktop.png'),Buffer.from((await target.send('Page.captureScreenshot',{format:'png'})).data,'base64'));
   await target.eval(`window.__originalSet=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){
-    if(k==='cnmChildren.v1')throw new DOMException('Quota','QuotaExceededError'); return window.__originalSet.call(this,k,v);
+    if(k==='siyueChildren.v1')throw new DOMException('Quota','QuotaExceededError'); return window.__originalSet.call(this,k,v);
   };document.getElementById('confirm-import').click();`);
   assert.ok(await target.eval('document.getElementById("import-error").textContent.includes("原有档案和记录未改变")'));
   assert.deepStrictEqual(await snapshot(target),merged);

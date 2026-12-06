@@ -9,7 +9,7 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'kp-test-'));
-const ORIGIN = 'https://math.pansgo.com';
+const ORIGIN = 'https://www.siyuejn.com/diagnostics';
 let passed = 0;
 
 function test(name, fn) {

@@ -195,5 +195,5 @@
     return section;
   }
 
-  win.CnmReportKnowledge = {classify, render};
+  win.SiyueReportKnowledge = {classify, render};
 })(window);

@@ -1,15 +1,15 @@
 /* 统计钩子：区分「从桌面图标打开（standalone）」和「普通网页访问」，记录安装和回访。
  * 不收集孩子昵称、年级、答题内容等个人信息，事件里只有事件名、来源、页面路径和时间。
- * 对外提供 window.cnmTrack(name, props)。配置见 assets/stats-config.js。 */
+ * 对外提供 window.siyueTrack(name, props)。配置见 assets/stats-config.js。 */
 (function () {
   'use strict';
-  if (window.CnmPlatform && window.CnmPlatform.formal) {
-    window.cnmTrack = window.cnmTrack || function () {};
+  if (window.SiyuePlatform && window.SiyuePlatform.formal) {
+    window.siyueTrack = window.siyueTrack || function () {};
     return;
   }
-  var cfg = window.CNM_STATS || {};
+  var cfg = window.SIYUE_STATS || {};
   var localPreview = ['127.0.0.1', 'localhost', '[::1]'].indexOf(location.hostname) >= 0 || location.protocol === 'file:';
-  var LS = 'cnmStats.v1';
+  var LS = 'siyueStats.v1';
 
   function isStandalone() {
     try {
@@ -36,7 +36,7 @@
       } catch (e) { /* ignore */ }
     }
   }
-  window.cnmTrack = track;
+  window.siyueTrack = track;
 
   if (cfg.cloudflareToken && !localPreview) {
     var s = document.createElement('script');
@@ -62,7 +62,7 @@
 
     track('pageview');
     var launched = false;
-    try { launched = sessionStorage.getItem('cnmStats.launch') === '1'; sessionStorage.setItem('cnmStats.launch', '1'); } catch (e) { /* ignore */ }
+    try { launched = sessionStorage.getItem('siyueStats.launch') === '1'; sessionStorage.setItem('siyueStats.launch', '1'); } catch (e) { /* ignore */ }
     if (standalone && !launched) track('pwa_launch');
     if (returning && !launched) {
       track('return_visit', {
@@ -73,7 +73,7 @@
   }
 
   window.addEventListener('appinstalled', function () {
-    try { localStorage.setItem('cnmPwa.installed.v1', '1'); } catch (e) { /* ignore */ }
+    try { localStorage.setItem('siyuePwa.installed.v1', '1'); } catch (e) { /* ignore */ }
     track('appinstalled');
   });
 

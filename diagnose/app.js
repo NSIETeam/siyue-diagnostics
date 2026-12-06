@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const E = window.DiagEngine;
-  const LS_SESSION = 'cnmDiagnose.session.v2';
+  const LS_SESSION = 'siyueDiagnose.session.v2';
   const LS_SESSION_EN = 'cneDiagnose.session.v2';
   const LS_SESSION_PHY = 'cnpDiagnose.session.v2';
   const LS_SESSION_ZH = 'cncDiagnose.session.v2';
@@ -12,8 +12,8 @@
   const LS_SESSION_GEO = 'cngDiagnose.session.v1';
   const LS_SESSION_BIO = 'cnbDiagnose.session.v1';
   const LS_SESSION_CHEM = 'cnkDiagnose.session.v1';
-  const LS_SETTINGS = 'cnmDiagnose.settings.v2';
-  const LS_SEEN = 'cnmDiagnose.seen.v1';
+  const LS_SETTINGS = 'siyueDiagnose.settings.v2';
+  const LS_SEEN = 'siyueDiagnose.seen.v1';
   const LIMIT_MIN = 8, LIMIT_MAX = 30;
   const SCREEN_MIN = 20, SCREEN_MAX = 60;
   const GRADES = '一二三四五六七八九'.split('');
@@ -215,7 +215,7 @@
       if (volSel === '全') volSel = '';
     }
   }
-  var platformStore = window.CnmStorage || (typeof localStorage === 'undefined' ? null : localStorage);
+  var platformStore = window.SiyueStorage || (typeof localStorage === 'undefined' ? null : localStorage);
   function lsGet(k) { try { return JSON.parse(platformStore.getItem(k)); } catch (e) { return null; } }
   function lsSet(k, v) { try { platformStore.setItem(k, JSON.stringify(v)); } catch (e) { /* 隐私模式等 */ } }
   function lsDel(k) { try { platformStore.removeItem(k); } catch (e) { /* ignore */ } }
@@ -324,7 +324,7 @@
     // 题库可选：缺失（404）或损坏时回退到 topics.json 的 diagnostic_question
     let questions = null;
     try {
-      questions = await window.CnmQuestionSearch.load();
+      questions = await window.SiyueQuestionSearch.load();
     } catch (e) { questions = null; }
     const topics = js[0].filter(function (t) { return E.subjectOf(t) === subject; });
     const allow = {};
@@ -356,7 +356,7 @@
   }
 
   /* ------------------------------------------------------------ 孩子档案 */
-  const CC = window.CnmChildren;
+  const CC = window.SiyueChildren;
   function childLabel(c) { return c.name + (c.grade ? '（' + c.grade + '）' : ''); }
   function childrenHref(path) { return '../children/' + (path || ''); }
   function fromQuery() { return '?from=diagnose' + (subject !== 'math' ? '&subject=' + subject : ''); }
@@ -450,7 +450,7 @@
       if (lists.some(ids => ids.includes(topic))) record.stemRev = window.StemCompat.stamp();
       if ((sessionMeta.excluded || []).some(a => a.id === topic)) record.needsRetest = [topic];
     }
-    const {states, buckets} = window.CnmReportKnowledge.classify(record);
+    const {states, buckets} = window.SiyueReportKnowledge.classify(record);
     // A replaced stem can share an ID with a fresh answer. Keep the same
     // precedence as the report's knowledge cards when deriving the path.
     const confirmedStatus = Object.fromEntries(Object.entries(status).filter(([id, ev]) => states[id] === ev.s));
@@ -483,16 +483,16 @@
     const rec = sum.record;
     const alreadySaved = CC.hasRecord(sessionMeta.historyOwner, rec.key);
     sessionMeta.historySaved = CC.saveRecord(sessionMeta.historyOwner, rec);
-    if (sessionMeta.historySaved && !alreadySaved) window.CnmPlatform?.event('diagnostic_completed', {subject, count:sum.asked});
+    if (sessionMeta.historySaved && !alreadySaved) window.SiyuePlatform?.event('diagnostic_completed', {subject, count:sum.asked});
   }
   function wrongbookLink() {
-    if (!window.CnmWrong) return null;
+    if (!window.SiyueWrong) return null;
     const cur = CC.current();
-    return h('a', { class: 'btn', id: 'btn-wrongbook', href: '../wrongbook/', text: '错题本（' + window.CnmWrong.count(cur ? cur.id : 'guest') + '）' });
+    return h('a', { class: 'btn', id: 'btn-wrongbook', href: '../wrongbook/', text: '错题本（' + window.SiyueWrong.count(cur ? cur.id : 'guest') + '）' });
   }
   function noteBlind(sum) {
-    if (demo || !sum || !sum.asked || !window.CnmBlind) return;
-    window.CnmBlind.noteResult({
+    if (demo || !sum || !sum.asked || !window.SiyueBlind) return;
+    window.SiyueBlind.noteResult({
       subject: subject, key: recordKey(), label: sessionMeta.label, demo: demo,
       weak: sum.weak, shaky: sum.shaky, mastered: sum.mastered,
       roots: sum.roots.map(function (r) { return r.id; }),
@@ -500,18 +500,18 @@
     });
   }
   function diagnoseHrefFor(ids) {
-    if (window.CnmBlind) return window.CnmBlind.diagnoseHref(ids, subject, './');
+    if (window.SiyueBlind) return window.SiyueBlind.diagnoseHref(ids, subject, './');
     const list = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
     let q = 'target=' + list.map(encodeURIComponent).join(',');
     if (subject !== 'math') q = 'subject=' + subject + '&' + q;
     return './?' + q;
   }
   function blindStartCard() {
-    if (!window.CnmBlind) return null;
-    const rows = window.CnmBlind.list({ subject: subject, limit: 6 });
+    if (!window.SiyueBlind) return null;
+    const rows = window.SiyueBlind.list({ subject: subject, limit: 6 });
     if (!rows.length) return null;
     const cur = CC.current();
-    const more = window.CnmBlind.historyHref(cur && cur.id, '../children/');
+    const more = window.SiyueBlind.historyHref(cur && cur.id, '../children/');
     return h('div', { class: 'card', id: 'blind-start' },
       h('h2', { text: '本机盲区（最近薄弱点）' }),
       h('p', { class: 'muted small' }, '根据本机诊断记录汇总，数据只留在这台浏览器。点「再测」会按该知识点重新诊断。'),
@@ -537,7 +537,7 @@
     const shakyIds = (sum.shaky || []).slice();
     if (!weakIds.length && !shakyIds.length) return null;
     const cur = CC.current();
-    const hist = window.CnmBlind ? window.CnmBlind.historyHref(cur && cur.id, '../children/') : '../children/history.html';
+    const hist = window.SiyueBlind ? window.SiyueBlind.historyHref(cur && cur.id, '../children/') : '../children/history.html';
     return h('div', { class: 'card no-print', id: 'blind-result' },
       h('h2', { text: '盲区再测' }),
       rootIds.length ? h('p', null,
@@ -568,7 +568,7 @@
       mode: mode, limit: limit || (screen ? st.screenLimit : st.limit), confirm: st.confirm, seed: newSeed(), avoid: seenList()
     });
     sessionMeta = { label: label, excluded: [], recordId: 'diagnose|' + (window.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2)) };
-    window.CnmPlatform?.event('diagnostic_started', { subject });
+    window.SiyuePlatform?.event('diagnostic_started', { subject });
     resetUi();
     save();
     render();
@@ -587,7 +587,7 @@
         label: saved.label || saved.targets.map(nameOf).join('、'),
         excluded: parts.excluded || []
       };
-      window.CnmPlatform?.event('diagnostic_resumed', { subject });
+      window.SiyuePlatform?.event('diagnostic_resumed', { subject });
       return true;
     } catch (e) { return false; }
   }
@@ -603,12 +603,12 @@
   /* 错题本收集：只在真实用户点了「下一题 / 对 / 不对 / 不会」后进来（commit 的所有调用点都是按钮）。
    * 演示模式的模拟学生走 runDemo -> E.applyAnswer，不经过这里；这里再用 demo 标志兜底。 */
   function collectWrong(item, result) {
-    if (demo || result === 'correct' || !window.CnmWrong) return;
+    if (demo || result === 'correct' || !window.SiyueWrong) return;
     const q = item.question;
     if (!q || !q.id) return;
     const cur = CC.current();
     const skipped = result === 'skip';
-    window.CnmWrong.record({
+    window.SiyueWrong.record({
       childId: cur ? cur.id : 'guest',
       qid: q.id,
       topicId: item.topicId,
@@ -629,7 +629,7 @@
     const item = E.nextItem(D.graph, session);
     collectWrong(item, result);
     session = E.applyAnswer(D.graph, session, item.topicId, result, { text: ui.answer, prompt: item.question.prompt });
-    if (!demo) window.CnmPlatform?.event('question_answered', { subject });
+    if (!demo) window.SiyuePlatform?.event('question_answered', { subject });
     markSeen(item.question.id);
     resetUi();
     save();
@@ -1007,7 +1007,7 @@
     return q.answer;
   }
 
-  const ISSUE_NEW_URL = 'https://github.com/xiaoyang111222/cn-math-taxonomy/issues/new';
+  const ISSUE_NEW_URL = 'https://github.com/NSIETeam/siyue-diagnostics/issues/new';
 
   function reportUrl(q) {
     return ISSUE_NEW_URL + '?template=question-fix.yml&title=' + encodeURIComponent('[题目] ' + q.id) +
@@ -1125,7 +1125,7 @@
     if (demo) page.append(demoBanner());
     page.append(childBar('question'));
     page.append(card);
-    window.CnmQuestionMath?.render(page);
+    window.SiyueQuestionMath?.render(page);
     show(page, !isNewQuestion);
     const inp = document.getElementById('ans');
     const focusOpts = { preventScroll: !isNewQuestion };
@@ -1194,7 +1194,7 @@
     }
     var now = new Date();
     return {
-      siteName: '中小学·高中知识图谱',
+      siteName: '学情诊断 · 知识图谱',
       subject: subjectName,
       scope: shareScopeText(),
       mastered: sum.mastered.length,
@@ -1309,7 +1309,7 @@
   }
 
   function renderResult() {
-    if (!demo) window.CnmPlatform?.event('report_opened', { subject });
+    if (!demo) window.SiyuePlatform?.event('report_opened', { subject });
     const sum = reportSummary();
     const {record, states, buckets} = sum;
     const confirmedRoots = sum.roots;
@@ -1347,7 +1347,7 @@
         h('button', { onclick: function () { if (confirm('重新开始会清除当前进度，确定吗？')) restart(); } }, '重新开始'),
         session.answers.length ? h('button', { onclick: function () { rebuild(session.answers.slice(0, -1)); } }, '撤销上一题') : null));
     page.append(h('h1', {class:'subpage-head', text:'诊断结果 · ' + sessionMeta.label}));
-    window.CnmReportInsights.attach(page, {record:{...record, targets:session.targets}, owner:!demo && sessionMeta.historySaved ? sessionMeta.historyOwner : null,
+    window.SiyueReportInsights.attach(page, {record:{...record, targets:session.targets}, owner:!demo && sessionMeta.historySaved ? sessionMeta.historyOwner : null,
       demo, edges:D.deps, byId:D.graph.byId, questions:Object.values(D.graph.bank).flat(), base:'../'});
     page.append(summaryCard);
     if (recordTools) page.append(recordTools);
@@ -1408,7 +1408,7 @@
     evidence.append(standardsCard(sum));
     const log = logCard();
     log.open = !!keepLogOpen;
-    window.CnmQuestionMath?.render(log);
+    window.SiyueQuestionMath?.render(log);
     page.append(log, evidence);
     evidence.addEventListener('toggle', function () {
       if (!evidence.open || !evidence.isConnected) return;
@@ -1809,7 +1809,7 @@
     });
     const chapters = sum.chapters;
     const out = {
-      tool: 'cn-math-taxonomy/diagnose', version: 2, mode: session.mode || 'target', generatedAt: new Date().toISOString(),
+      tool: 'siyue-diagnostics/diagnose', version: 2, mode: session.mode || 'target', generatedAt: new Date().toISOString(),
       note: '自动判题是近似的，以参考答案为准。',
       label: sessionMeta.label,
       targets: session.targets.map(brief),

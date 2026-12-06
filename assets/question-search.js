@@ -88,5 +88,5 @@
     hits.sort((a, b) => a.rank - b.rank);
     return hits.slice(0, limit).map(hit => hit.row.question);
   }
-  root.CnmQuestionSearch = { load, search, setTopics, normalize, subjectOf };
+  root.SiyueQuestionSearch = { load, search, setTopics, normalize, subjectOf };
 })(typeof window !== 'undefined' ? window : globalThis);

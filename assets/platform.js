@@ -28,8 +28,8 @@
       removeItem(k) { if (!valid) throw Error('请重新验证登录状态'); win[name].removeItem(prefix + k); }
     };
   }
-  win.CnmStorage = storage('localStorage');
-  win.CnmSessionStorage = storage('sessionStorage');
+  win.SiyueStorage = storage('localStorage');
+  win.SiyueSessionStorage = storage('sessionStorage');
   function saveQueue() {
     try { win.sessionStorage.setItem(outbox, JSON.stringify(queue)); } catch { /* In-memory retry remains available. */ }
   }
@@ -96,8 +96,8 @@
       win.setTimeout(() => { if (!valid && !expired && !doc.hidden) verify(true); },2500);
     }
   }
-  win.CnmPlatform = {formal:true, event, ready:()=>valid, userKey:()=>key};
-  win.CnmPlatformReady = verify(true);
+  win.SiyuePlatform = {formal:true, event, ready:()=>valid, userKey:()=>key};
+  win.SiyuePlatformReady = verify(true);
   win.addEventListener('pagehide',lock);
   win.addEventListener('pageshow',e=>{ if (e.persisted) verify(true); });
   doc.addEventListener('visibilitychange',()=>{ if (doc.hidden) lock(); else verify(true); });

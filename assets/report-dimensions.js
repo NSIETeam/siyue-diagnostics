@@ -1,7 +1,7 @@
 /* 五维诊断报告组件：只使用传入证据，不把正确率解释成心理成因。 */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(null);
-  else root.CnmReportDimensions = factory(root);
+  else root.SiyueReportDimensions = factory(root);
 })(typeof window === 'undefined' ? globalThis : window, function (root) {
   'use strict';
   var DIMS = [

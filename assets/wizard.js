@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  var store = window.CnmStorage || (typeof localStorage === 'undefined' ? null : localStorage);
+  var store = window.SiyueStorage || (typeof localStorage === 'undefined' ? null : localStorage);
 
   var E = window.DiagEngine;
   var W = window.WizardSession;
@@ -185,7 +185,7 @@
     EDITIONS.forEach(function (e) { tasks.push(fetchJSON('data/mappings/' + e.id + '.json').catch(function () { return null; })); });
     return Promise.all(tasks).then(function (res) {
       TOPICS = res[0].filter(function (t) { return !t.external; });
-      window.CnmBank?.setCatalog(TOPICS);
+      window.SiyueBank?.setCatalog(TOPICS);
       TOPICS.forEach(function (t) {
         BY_ID[t.id] = t;
         var s = E.subjectOf(t);
@@ -219,7 +219,7 @@
   function ensureQuestionData() {
     if (loadPromise) return loadPromise;
     loadOverlay('正在加载题库（约 14 MB），只加载这一次…');
-    var questions = window.CnmQuestionSearch ? window.CnmQuestionSearch.load() : fetchJSON('data/questions.json');
+    var questions = window.SiyueQuestionSearch ? window.SiyueQuestionSearch.load() : fetchJSON('data/questions.json');
     loadPromise = Promise.all([fetchJSON('data/dependencies.json'), questions])
       .then(function (res) {
         RAW_DEPS = res[0];
@@ -760,9 +760,9 @@
     opts = opts || {};
     try {
       await ensureQuestionData();
-      if (window.CnmBank) {
+      if (window.SiyueBank) {
         loadOverlay('正在按所选知识点组题…');
-        const external = await window.CnmBank.forTopics(ids, state.subject);
+        const external = await window.SiyueBank.forTopics(ids, state.subject);
         useRoundQuestions(external);
         hideOverlay();
       }
@@ -783,7 +783,7 @@
       round.startedAt = Date.now();
       round.retest = !!opts.retest || !!(prior && prior.retest);
       quiz = round;
-      window.CnmPlatform?.event(opts.retest ? 'retest_started' : (prior ? 'diagnostic_resumed' : 'diagnostic_started'), { subject: state.subject });
+      window.SiyuePlatform?.event(opts.retest ? 'retest_started' : (prior ? 'diagnostic_resumed' : 'diagnostic_started'), { subject: state.subject });
       claimDraft();
       quiz.current = W.next(graph, quiz);
       if (!quiz.current) { finishQuiz(); return; }
@@ -884,7 +884,7 @@
     if (quiz.feedback) card.appendChild(feedbackBlock(q));
     wrap.appendChild(card);
     view.appendChild(wrap);
-    window.CnmQuestionMath?.render(wrap);
+    window.SiyueQuestionMath?.render(wrap);
     var readingPoint = view.querySelector(quiz.feedback ? '.feedback-head' : '.q-prompt');
     if (readingPoint) {
       readingPoint.tabIndex = -1;
@@ -974,7 +974,7 @@
       sourceKey: q.sourceKey, sourceRef: q.sourceRef, sourceLabel: q.sourceLabel
     });
     quiz.feedback = { result: result, your: your, judge: judge };
-    window.CnmPlatform?.event('question_answered', { subject: state.subject });
+    window.SiyuePlatform?.event('question_answered', { subject: state.subject });
     if (result !== 'correct') recordWrong(q, item.topicId, topic.name, your, result);
     saveDraft();
     renderQuiz();
@@ -982,9 +982,9 @@
 
   /** 答错 / 跳过顺手写进本机错题本（assets/wrongbook.js），错题本页不用再录一遍。 */
   function recordWrong(q, topicId, topicName, your, result) {
-    if (!window.CnmWrong || !q) return;
+    if (!window.SiyueWrong || !q) return;
     try {
-      window.CnmWrong.record({
+      window.SiyueWrong.record({
         qid: q.id,
         topicId: topicId,
         topic: topicName || '',
@@ -1086,7 +1086,7 @@
 
   // 向导与高级诊断共用孩子记录协议；未选择孩子时落到固定 guest 档案，保证报告仍可回看。
   function persistHistory(saved) {
-    return window.CnmChildren && window.CnmChildren.saveRecord('guest', W.historyRecord(saved, graph));
+    return window.SiyueChildren && window.SiyueChildren.saveRecord('guest', W.historyRecord(saved, graph));
   }
 
   function readDraft(fallback) {
@@ -1153,7 +1153,7 @@
         roundTargets: saved.roundTargets, rest: saved.rest, plan: saved.plan, before: saved.before || 0,
         retest: !!saved.retest, priorElapsed: saved.elapsed || 0, startedAt: Date.now()
       };
-      window.CnmPlatform?.event('diagnostic_resumed', { subject: state.subject });
+      window.SiyuePlatform?.event('diagnostic_resumed', { subject: state.subject });
       quiz.runId = saved.runId || saved.id;
       claimDraft();
       quiz.current = W.next(graph, quiz);
@@ -1174,7 +1174,7 @@
     }
   });
   window.addEventListener('storage', function (event) {
-    var prefix = window.CnmPlatform?.formal ? 'diagnostics:' + window.CnmPlatform.userKey() + ':' : '';
+    var prefix = window.SiyuePlatform?.formal ? 'diagnostics:' + window.SiyuePlatform.userKey() + ':' : '';
     if (!TOPICS.length || (event.key !== prefix + LS_DRAFT && event.key !== prefix + LS_LAST && event.key !== null)) return;
     if (state.step === 5 && yieldToOtherTab()) return;
     if (state.step === 1) {
@@ -1187,7 +1187,7 @@
   /* ------------------------------------------------------------ 第 6 步：报告 */
 
   function finishQuiz() {
-    window.CnmPlatform?.event('diagnostic_completed', { subject: state.subject, count: quiz.session.answers.length });
+    window.SiyuePlatform?.event('diagnostic_completed', { subject: state.subject, count: quiz.session.answers.length });
     var sum = E.summarize(graph, quiz.session);
     quiz.summary = sum;
     quiz.rest = W.coverage(quiz).rest;
@@ -1249,12 +1249,12 @@
     ans.appendChild(el('b', { text: String(r.correct) }));
     q.appendChild(ans);
     if (r.explanation) q.appendChild(el('div', { class: 'ans', text: '解析：' + r.explanation }));
-    window.CnmQuestionMath?.render(q);
+    window.SiyueQuestionMath?.render(q);
     return q;
   }
 
   function renderReport() {
-    window.CnmPlatform?.event('report_opened', { subject: state.subject });
+    window.SiyuePlatform?.event('report_opened', { subject: state.subject });
     var sum = quiz && quiz.summary;
     if (!sum) { goStep(1); return; }
     var vol = currentVolume();
@@ -1295,7 +1295,7 @@
     view.appendChild(head);
     if (quiz.saveFailed) view.appendChild(el('p', { class: 'hint', role: 'status', text: '浏览器未能保存本次报告，请在关闭页面前打印或存为 PDF。' }));
 
-    window.CnmReportInsights?.attach(view, {record:W.historyRecord(lastSaved, graph), owner:quiz.historySaved ? 'guest' : null,
+    window.SiyueReportInsights?.attach(view, {record:W.historyRecord(lastSaved, graph), owner:quiz.historySaved ? 'guest' : null,
       edges:RAW_DEPS, byId:BY_ID, questions:RAW_Q, base:''});
 
     /* 学习路径 */
@@ -1453,7 +1453,7 @@
         retest: !!lastSaved.retest, plan: lastSaved.plan || null
       };
       quiz.runId = W.historyKey(lastSaved).slice('wizard|'.length);
-      quiz.historySaved = window.CnmChildren?.hasRecord('guest', W.historyKey(lastSaved)) || persistHistory(lastSaved);
+      quiz.historySaved = window.SiyueChildren?.hasRecord('guest', W.historyKey(lastSaved)) || persistHistory(lastSaved);
       state.selected = new Set(quiz.pool);
       state.step = 6;
       render();
