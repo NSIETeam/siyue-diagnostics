@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学生档案 · 中小学·高中知识图谱</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.5%206.5h8l6%206v13h-14z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%20d%3D%22M17.5%206.5v6h6%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M11.5%2019h4.5v1.2h-4.5zM11.5%2022h7v1.2h-7z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="知识图谱">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/pwa.css">
+<link rel="stylesheet" href="children.css">
+<link rel="stylesheet" href="../assets/page-nav.css?v=43">
+<script defer src="../assets/page-nav.js"></script>
+<link rel="stylesheet" href="../assets/campus-layout.css">
+<script defer src="../assets/campus-layout.js"></script>
+</head>
+<body class="campus-app page-kids">
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+      <a id="page-back" href="../" aria-label="返回" title="返回">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="../assets/icons/navigation.svg#back"></use></svg>
+      </a>
+      <a id="page-home" href="../" aria-label="首页" title="首页">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="../assets/icons/navigation.svg#home"></use></svg>
+      </a>
+    </div>
+  </nav>
+</header>
+<script src="../assets/global-nav.js"></script>
+<script src="../assets/question-search.js"></script>
+<script src="../assets/search-actions.js"></script>
+<script src="../assets/vendor/katex.min.js"></script>
+<script src="../assets/question-math.js"></script>
+<script src="../assets/question-preview.js"></script>
+<script src="../explore/search.js"></script>
+<main class="kids subpage" id="root">
+  <h1 class="subpage-head">学生档案</h1>
+  <p class="lede">选择学生档案后，可以按学生回看诊断记录。</p>
+  <p id="back" class="quiet-link" hidden></p>
+  <div id="list" aria-live="polite"></div>
+  <section class="kid-form" id="form-card" aria-labelledby="form-title">
+    <h2 id="form-title">添加学生</h2>
+    <form id="form" novalidate>
+      <label class="archive-field" for="f-name">昵称
+      <input id="f-name" type="text" maxlength="12" autocomplete="off" placeholder="例如：小满（最多 12 个字）"></label>
+      <label class="archive-field" for="f-grade">年级
+      <select id="f-grade"></select></label>
+      <label class="archive-field" for="f-book">教材版本
+      <select id="f-book"></select></label>
+      <p class="muted small" id="book-note">此处记录学生使用的教材。具体可选的教材和知识点以诊断页为准。</p>
+      <p class="err" id="f-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit" class="primary" id="f-submit">添加学生</button>
+        <button type="button" id="f-cancel" hidden>取消编辑</button>
+      </div>
+    </form>
+  </section>
+  <details class="kid-backup">
+    <summary id="backup-title">备份与恢复</summary>
+    <p>导出所有学生的资料和各学科诊断记录，在其他浏览器中导入即可继续查看。</p>
+    <button type="button" id="export-backup">导出全部档案</button>
+    <p id="export-status" class="small" role="status" hidden></p>
+    <div class="kid-import">
+      <label for="import-backup">导入备份文件</label>
+      <input type="file" id="import-backup" accept=".json,application/json" aria-describedby="import-note">
+      <p id="import-note" class="muted small">选择本站导出的 JSON 备份（最大 10 MB）。先预览，再确认合并；已有档案和其他学生的记录会保留。</p>
+      <p id="import-error" class="err small" role="alert" hidden></p>
+      <div id="import-preview" class="kid-import-preview" hidden>
+        <h3>导入预览</h3>
+        <p id="import-summary"></p>
+        <ul id="import-children"></ul>
+        <p class="muted small">相同档案保留本机资料；同一条诊断记录采用较新的结果，时间相同则保留本机结果。历史记录不会因合并被截断。</p>
+        <div class="kid-actions">
+          <button type="button" id="confirm-import" class="primary" disabled>确认合并导入</button>
+          <button type="button" id="cancel-import">取消</button>
+        </div>
+      </div>
+      <p id="import-status" class="small" role="status" hidden></p>
+    </div>
+  </details>
+  <p class="muted small kid-note">档案和诊断记录保存在当前浏览器。更换设备或清除数据前，请先导出备份。</p>
+</main>
+<footer class="site-footer">
+  <p><a href="https://github.com/xiaoyang111222/cn-math-taxonomy/issues/new/choose">提交 Issue</a></p>
+</footer>
+<script src="../assets/stem-compat.js"></script>
+<script src="../assets/children.js"></script>
+<script src="page.js"></script>
+<script src="../assets/stats-config.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>
