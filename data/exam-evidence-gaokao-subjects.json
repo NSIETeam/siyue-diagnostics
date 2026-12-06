@@ -1,0 +1,551 @@
+{
+  "papers": [
+    {
+      "id": "gk-2022-stem-biology",
+      "year": 2022,
+      "label": "全国乙卷理科综合 · 生物部分",
+      "subject": "biology",
+      "total": 300,
+      "source": "https://imgs.app.gaokaozhitongche.com/resource/pdf/paper/202206/20220610111305_zv3fIS.pdf"
+    },
+    {
+      "id": "gk-2022-stem-chemistry",
+      "year": 2022,
+      "label": "全国乙卷理科综合 · 化学部分",
+      "subject": "chemistry",
+      "total": 300,
+      "source": "https://imgs.app.gaokaozhitongche.com/resource/pdf/paper/202206/20220610111305_zv3fIS.pdf"
+    },
+    {
+      "id": "gk-2022-stem-physics",
+      "year": 2022,
+      "label": "全国乙卷理科综合 · 物理部分",
+      "subject": "physics",
+      "total": 300,
+      "source": "https://imgs.app.gaokaozhitongche.com/resource/pdf/paper/202206/20220610111305_zv3fIS.pdf"
+    },
+    {
+      "id": "gk-2022-hum-history",
+      "year": 2022,
+      "label": "全国乙卷文科综合 · 历史部分",
+      "subject": "history",
+      "total": 300,
+      "source": "https://img20.5n6.cn/orange/file/2022/06/13/20241218153044512749.pdf"
+    },
+    {
+      "id": "gk-2022-hum-geography",
+      "year": 2022,
+      "label": "全国乙卷文科综合 · 地理部分",
+      "subject": "geography",
+      "total": 300,
+      "source": "https://img20.5n6.cn/orange/file/2022/06/13/20241218153044512749.pdf"
+    },
+    {
+      "id": "gk-2022-zhB-chinese",
+      "year": 2022,
+      "label": "全国乙卷 · 语文",
+      "subject": "chinese",
+      "total": 150,
+      "source": "https://imgs.app.gaokaozhitongche.com/resource/pdf/paper/202206/20220610112408_wdCSbj.pdf"
+    },
+    {
+      "id": "gk-2022-zhA-chinese",
+      "year": 2022,
+      "label": "全国甲卷 · 语文",
+      "subject": "chinese",
+      "total": 150,
+      "source": "https://www.e-chinaedu.cn/html/kaoshi/2023/gaokao_0330/97900.shtml"
+    },
+    {
+      "id": "gk-2024-zh24-chinese",
+      "year": 2024,
+      "label": "新课标全国Ⅰ卷 · 语文",
+      "subject": "chinese",
+      "total": 150,
+      "source": "https://gaokaohub.com/paper/2024-xinkebiao-i-chinese.html"
+    },
+    {
+      "id": "gk-2024-en24-english",
+      "year": 2024,
+      "label": "新课标全国Ⅰ卷 · 英语",
+      "subject": "english",
+      "total": 150,
+      "source": "https://zy.21cnjy.com/20578127"
+    }
+  ],
+  "items": [
+    {
+      "paper": "gk-2022-stem-biology",
+      "number": 1,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnb_h040",
+        "cnb_h055"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-biology",
+      "number": 2,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnb_h029",
+        "cnb_h026"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-biology",
+      "number": 3,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnb_h072"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-biology",
+      "number": 4,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnb_h021",
+        "cnb_h023"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-biology",
+      "number": 5,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnb_h098"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-biology",
+      "number": 6,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnb_h043"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-chemistry",
+      "number": 7,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnk_h006"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-chemistry",
+      "number": 8,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnk_h080",
+        "cnk_h100"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-chemistry",
+      "number": 9,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnk_h020",
+        "cnk_h003"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-chemistry",
+      "number": 11,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnk_h015",
+        "cnk_h016"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-chemistry",
+      "number": 12,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnk_h059",
+        "cnk_h060"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-chemistry",
+      "number": 13,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnk_h052",
+        "cnk_h053"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-physics",
+      "number": 14,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnp_h040",
+        "cnp_h043"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-physics",
+      "number": 15,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnp_h023",
+        "cnp_h018"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-physics",
+      "number": 16,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnp_h051"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-physics",
+      "number": 17,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnp_h089"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-physics",
+      "number": 18,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnp_h085"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-physics",
+      "number": 19,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnp_h056",
+        "cnp_h058"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-physics",
+      "number": 20,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnp_h014",
+        "cnp_h023",
+        "cnp_h045"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-physics",
+      "number": 21,
+      "points": 6,
+      "kind": "选择题",
+      "topics": [
+        "cnp_h034",
+        "cnp_h058"
+      ]
+    },
+    {
+      "paper": "gk-2022-stem-physics",
+      "number": 24,
+      "points": 12,
+      "kind": "计算题",
+      "topics": [
+        "cnp_h118",
+        "cnp_h126",
+        "cnp_h076"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 24,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h001"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 25,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h012"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 26,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h013"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 27,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h018"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 28,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h022"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 29,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h025"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 30,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h029"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 31,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h034"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 32,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h066"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 33,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h047",
+        "cnh_h077"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 34,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h050",
+        "cnh_h052"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-history",
+      "number": 35,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cnh_h055"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-geography",
+      "number": 1,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cng_h034"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-geography",
+      "number": 3,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cng_h040",
+        "cng_h042"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-geography",
+      "number": 6,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cng_h044"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-geography",
+      "number": 7,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cng_h077"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-geography",
+      "number": 8,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cng_h067"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-geography",
+      "number": 9,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cng_h012"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-geography",
+      "number": 10,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cng_h012"
+      ]
+    },
+    {
+      "paper": "gk-2022-hum-geography",
+      "number": 11,
+      "points": 4,
+      "kind": "选择题",
+      "topics": [
+        "cng_h013"
+      ]
+    },
+    {
+      "paper": "gk-2022-zhB-chinese",
+      "number": 16,
+      "points": 6,
+      "kind": "名篇名句默写",
+      "topics": [
+        "cnc_h018",
+        "cnc_h116"
+      ]
+    },
+    {
+      "paper": "gk-2022-zhA-chinese",
+      "number": 16,
+      "points": 6,
+      "kind": "名篇名句默写",
+      "topics": [
+        "cnc_h118",
+        "cnc_h017",
+        "cnc_h020"
+      ]
+    },
+    {
+      "paper": "gk-2024-zh24-chinese",
+      "number": 17,
+      "points": 6,
+      "kind": "名篇名句默写",
+      "topics": [
+        "cnc_h105",
+        "cnc_h015"
+      ]
+    },
+    {
+      "paper": "gk-2024-en24-english",
+      "number": 57,
+      "points": 1.5,
+      "kind": "语法填空",
+      "topics": [
+        "cne_h038"
+      ]
+    },
+    {
+      "paper": "gk-2024-en24-english",
+      "number": 58,
+      "points": 1.5,
+      "kind": "语法填空",
+      "topics": [
+        "cne_h093"
+      ]
+    },
+    {
+      "paper": "gk-2024-en24-english",
+      "number": 59,
+      "points": 1.5,
+      "kind": "语法填空",
+      "topics": [
+        "cne_h068"
+      ]
+    },
+    {
+      "paper": "gk-2024-en24-english",
+      "number": 60,
+      "points": 1.5,
+      "kind": "语法填空",
+      "topics": [
+        "cne_h254"
+      ]
+    },
+    {
+      "paper": "gk-2024-en24-english",
+      "number": 64,
+      "points": 1.5,
+      "kind": "语法填空",
+      "topics": [
+        "cne_h032"
+      ]
+    },
+    {
+      "paper": "gk-2024-en24-english",
+      "number": 65,
+      "points": 1.5,
+      "kind": "语法填空",
+      "topics": [
+        "cne_h038"
+      ]
+    }
+  ]
+}
