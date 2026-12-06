@@ -1,0 +1,54 @@
+/* 期末补漏计划页。配色、字号来自 assets/site.css；卡片、按钮沿用错题本 / 诊断页的写法。 */
+
+.finals h2 { margin: 0 0 8px; font-size: 1.15rem; letter-spacing: -0.02em; }
+.finals h3 { margin: 0 0 8px; font-size: 1.05rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.finals .muted { color: var(--muted); }
+.finals p { overflow-wrap: anywhere; }
+
+.fin-card, .fin-day {
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; margin: 12px 0;
+}
+.fin-note { padding: 10px 12px; background: var(--bg-muted); border-radius: var(--radius-sm); }
+
+.fin-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 0 0 12px; }
+.fin-form label { display: grid; gap: 4px; font-size: .9rem; font-weight: 650; }
+.fin-form select { min-width: 0; width: 100%; min-height: 44px; }
+#f-go { margin-top: 4px; }
+
+.fin-progress { height: 6px; border-radius: 999px; background: #e4e4e4; overflow: hidden; margin-top: 10px; }
+.fin-progress span { display: block; height: 100%; background: var(--ok); border-radius: 999px; transition: width 0.2s; }
+.fin-progress-text { margin: 6px 0 0; font-weight: 800; }
+
+.fin-date { font-size: 0.88rem; font-weight: 650; color: var(--muted); }
+.fin-day.is-today { border-color: var(--brand); border-width: 2px; }
+.fin-day.is-done { background: var(--ok-bg); }
+.fin-day.is-done h3 { color: var(--ok); }
+
+.fin-kps { list-style: none; margin: 0; padding: 0; }
+.fin-kps li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px;
+  padding: 8px 0; border-top: 1px dashed var(--line);
+}
+.fin-kps li:first-child { border-top: 0; }
+.fin-kp-name { font-weight: 650; overflow-wrap: anywhere; min-width: 0; flex: 1 1 160px; }
+.fin-links { display: flex; gap: 8px; flex: none; }
+.fin-links a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 2px 12px;
+  border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-weight: 650; color: var(--brand-strong);
+}
+.fin-links a:hover { background: var(--bg-muted); }
+
+.fin-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+.fin-check { min-width: 8em; }
+.fin-check.on { background: var(--ok); border-color: transparent; color: #fff; }
+.fin-reset { text-align: center; margin-top: 18px; }
+
+@media (max-width: 560px) {
+  .fin-form { grid-template-columns: 1fr; gap: 5px; }
+  .fin-form label { margin-top: 6px; }
+  .fin-card, .fin-day { padding: 12px; }
+  .fin-kps li { align-items: flex-start; }
+  .fin-links { width: 100%; }
+  .fin-links a { flex: 1 1 0; justify-content: center; }
+}
