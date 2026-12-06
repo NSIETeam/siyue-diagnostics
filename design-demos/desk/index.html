@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新版学情诊断 · 思跃培优</title>
+<meta name="description" content="选学科、学期和教材版本，挑出这次要考的知识点，答完自动生成诊断报告：找到薄弱根因，给出按学习顺序排好的补学路径。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.5%206.5h8l6%206v13h-14z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%20d%3D%22M17.5%206.5v6h6%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M11.5%2019h4.5v1.2h-4.5zM11.5%2022h7v1.2h-7z%22%2F%3E%3C%2Fsvg%3E">
+
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/wizard.css">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="assets/page-nav.css?v=43">
+<script defer src="assets/page-nav.js"></script>
+<link rel="stylesheet" href="assets/report-insights.css">
+<link rel="stylesheet" href="assets/report-dimensions.css">
+<link rel="stylesheet" href="assets/report-practice.css">
+<link rel="stylesheet" href="assets/report-school-exams.css">
+<link rel="stylesheet" href="v2/layout.css">
+<link rel="stylesheet" href="v2/bank.css">
+<link rel="stylesheet" href="design-demos/common.css">
+<link rel="stylesheet" href="design-demos/desk/theme.css">
+<script defer src="design-demos/navigation.js"></script>
+</head>
+<body class="edition-two">
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+    <a id="page-back" href="design-demos/" aria-label="返回" title="返回">
+      <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#back"></use></svg>
+    </a>
+    <a id="page-home" href="design-demos/desk/" aria-label="首页" title="首页">
+      <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#home"></use></svg>
+    </a>
+  </div>
+  </nav>
+</header>
+<script src="assets/global-nav.js"></script>
+<script src="assets/question-search.js"></script>
+<script src="assets/search-actions.js"></script>
+<script src="assets/vendor/katex.min.js"></script>
+<script src="assets/question-math.js"></script>
+<script src="assets/question-preview.js"></script>
+<script src="explore/search.js"></script>
+<script src="v2/bank.js"></script>
+
+<main class="shell">
+  <section class="intro" aria-labelledby="intro-title">
+      <div class="desk-lead"><h1 id="intro-title">学情诊断</h1><p>为到访学生选择科目，按教材和知识范围开始一次诊断。</p></div>
+      <aside class="desk-slip" aria-label="示例报告">
+        <header class="slip-bar"><span>示例报告</span><span>七年级上册 · 数学</span></header>
+        <div class="slip-paper"><h2>相反数</h2><p class="slip-secondary">理解与应用</p>
+          <svg viewBox="0 0 286 66" role="img" aria-label="数轴上的负四分之三和正四分之三关于零对称"><g fill="none" stroke="currentColor"><path d="M12 32h262m-5-4 5 4-5 4M53 26v12m90-12v12m90-12v12"/><path d="M53 20q90-39 180 0" stroke-dasharray="3 5" opacity=".5"/></g><g fill="currentColor"><circle cx="53" cy="32" r="4"/><circle cx="233" cy="32" r="4"/></g><g font-size="14" fill="currentColor" text-anchor="middle"><text x="53" y="58">−¾</text><text x="143" y="58">0</text><text x="233" y="58">¾</text></g></svg>
+          <div class="slip-score"><span>本次作答</span><strong>2 <small>/ 4 题答对</small></strong></div>
+          <div class="slip-evidence"><span>需复核</span><b>分数变号、用相反数列方程</b></div>
+        </div>
+        <a class="slip-open" href="design-demos/desk/sample.html">查看完整示例报告</a>
+      </aside>
+    </section>
+  <section id="view" aria-live="polite">
+    <div class="boot"><div class="spinner"></div><p>正在加载知识点…</p></div>
+  </section>
+</main>
+
+
+<div class="overlay" id="overlay" role="status" hidden>
+  <div class="overlay-card">
+    <div class="spinner"></div>
+    <p id="overlay-text">加载中…</p>
+  </div>
+</div>
+
+<script src="diagnose/engine.js"></script>
+<script src="assets/wrongbook.js"></script>
+<script src="assets/wizard-session.js"></script>
+<script src="assets/children.js"></script>
+<script src="assets/report-dimensions.js"></script>
+<script src="assets/report-exams.js"></script>
+<script src="assets/report-school-exams.js"></script>
+<script src="assets/report-practice.js"></script>
+<script src="assets/report-insights.js"></script>
+<script src="v2/workspace.js"></script>
+<script src="assets/wizard.js"></script>
+<script src="assets/edge-scroll.js"></script>
+
+</body>
+</html>
