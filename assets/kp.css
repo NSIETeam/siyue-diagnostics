@@ -1,38 +1,258 @@
-/* 知识点索引、册次目录和知识点资料页。 */
-.kp-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-bottom: 12px; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
-.kp-crumb a, .kp-sec a { text-underline-offset: 3px; }
-.kp-crumb .sep { color: #888; }
-.kp-heading { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
-.kp-heading > div { flex: 1 1 16rem; min-width: 0; }
-.kp-heading > .btn { flex: none; }
-.kp .kp-info, .kp-practice { margin: 6px 0 0; color: var(--muted); font-size: .92rem; }
-.kp-body { display: grid; gap: 22px 32px; }
-.kp-body > * { min-width: 0; }
-@media (min-width: 740px) {
-  .kp-body:has(aside) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+/* 知识点索引、册次目录和知识点资料页。
+   版式与诊断报告三件套同一套纸卡语言：米白纸底 + 橙色主色 + 宋体标题 +
+   1px 暖色描边的白色卡片，去硬投影。
+   注意：.subpage（site.css）会把 --muted / --line-subtle 写成灰色，
+   因此本文件在 .kp 作用域内把它们改回暖色，并自带完整色板，不依赖外部变量。 */
+
+.kp {
+  --o-900: #7A2E00; --o-700: #B8430A; --o-600: #E2570B; --o-500: #F97316; --o-400: #FB923C;
+  --o-200: #FED7AA; --o-100: #FFEDD5; --o-50: #FFF7ED;
+  --kp-ink: #2A1B0E; --kp-ink-2: #5C4632; --kp-ink-3: #8A7461;
+  --kp-line: #EFE0CE; --kp-line-2: #F6EADC;
+  --kp-card: #FFF; --kp-soft: #FFFCF8;
+  /* 兜住 site.css 的灰色基线 */
+  --muted: #8A7461;
+  --line-subtle: #EFE0CE;
+  color: var(--kp-ink);
 }
-.kp-sec { padding: 14px 0 18px; border-top: 1px solid var(--line-subtle); }
-.kp-sec h2 { margin: 0 0 7px; font-size: 1.08rem; }
-.kp-sec p { margin: 0 0 6px; }
-.kp-sec ul { margin: 0; padding-left: 1.2em; }
-.kp-sec li { margin: 4px 0; overflow-wrap: anywhere; }
-.kp-sec summary { padding-block: 6px; cursor: pointer; font-weight: 650; }
-.kp-links li + li { margin-top: 10px; }
-.kp-reason { display: block; margin-top: 2px; color: var(--muted); font-size: .88rem; }
-.kp-q { white-space: pre-line; }
-.kp-volume { border-top: 1px solid var(--line-subtle); }
-.kp-volume:last-child { border-bottom: 1px solid var(--line-subtle); }
-.kp-volume summary { list-style: none; min-height: 48px; display: flex; gap: 10px; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; }
+
+/* 标题统一宋体，与报告页一致 */
+.kp h1, .kp h2, .kp h3, .kp .kp-card strong, .kp .kp-volume summary {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: .01em;
+}
+
+/* ---------- 面包屑 ---------- */
+.kp-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-bottom: 12px; font-size: .84rem; color: var(--kp-ink-3); overflow-wrap: anywhere; }
+.kp-crumb a { color: var(--o-700); text-decoration: none; }
+.kp-crumb a:hover { color: var(--o-600); text-decoration: underline; text-underline-offset: 3px; }
+.kp-crumb .sep { color: #D9C4AC; }
+.kp-crumb [aria-current="page"] { color: var(--kp-ink-2); }
+
+/* ---------- 页头：白纸卡 + 左侧橙条 ---------- */
+.kp-heading,
+.kp > .subpage-head {
+  position: relative;
+  display: flex; flex-wrap: wrap; gap: 14px 22px;
+  align-items: flex-start; justify-content: space-between;
+  margin-bottom: 18px; padding: 18px 22px 17px;
+  background: #fff;
+  border: 1px solid var(--kp-line);
+  border-left: 5px solid var(--o-500);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(120, 70, 20, .04), 0 10px 26px -22px rgba(120, 70, 20, .35);
+}
+.kp-heading > div { flex: 1 1 16rem; min-width: 0; }
+.kp-heading > .btn { flex: none; align-self: center; }
+.kp-heading h1 { margin: 0 0 4px; font-size: clamp(1.4rem, 2.1vw, 1.75rem); line-height: 1.28; font-weight: 700; color: var(--kp-ink); }
+.kp .kp-info, .kp-practice { margin: 0; color: var(--kp-ink-3); font-size: .9rem; }
+/* 提高优先级，压住 site.css 里 `.subpage .subpage-head > p` 的 18px 下边距 */
+.kp .kp-heading > div > .kp-info,
+.kp .kp-heading > .kp-info,
+.kp > .subpage-head > .kp-info { margin: 4px 0 0; color: var(--kp-ink-3); font-size: .9rem; }
+
+/* 索引页 / 学科页的页头是无卡片版的，也给它纸卡外形
+   （:not(.kp-heading) 是必需的：知识点页的 header 也带 subpage-head，
+   且同样是 main.kp 的直接子元素，不能用 block 把它压成纵向） */
+.kp > .subpage-head:not(.kp-heading) { display: block; }
+.kp > .subpage-head h1 { margin: 0 0 4px; font-size: clamp(1.4rem, 2.1vw, 1.75rem); line-height: 1.28; font-weight: 700; color: var(--kp-ink); }
+.kp > .subpage-head > p { margin: 0; color: var(--kp-ink-3); font-size: .9rem; }
+
+/* ---------- 主体两栏 ---------- */
+.kp-body { display: grid; gap: 16px 18px; align-items: start; }
+.kp-body > * { min-width: 0; }
+@media (min-width: 860px) {
+  .kp-body:has(aside) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+
+/* ---------- 正文分节：纸卡 ---------- */
+.kp-body > div > .kp-sec {
+  background: var(--kp-soft);
+  border: 1px solid var(--kp-line);
+  border-radius: 12px;
+  padding: 15px 18px 17px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(120, 70, 20, .03);
+}
+.kp-body > div > .kp-sec:last-of-type { margin-bottom: 0; }
+.kp-sec h2 {
+  position: relative;
+  margin: 0 0 11px; padding-bottom: 7px;
+  font-size: 1.04rem; font-weight: 700; color: var(--kp-ink);
+  border-bottom: 1px solid var(--kp-line-2);
+}
+.kp-sec h2::after {
+  content: ""; position: absolute; left: 0; bottom: -1px;
+  width: 34px; height: 2px; border-radius: 2px; background: var(--o-500);
+}
+.kp-sec p { margin: 0 0 7px; color: var(--kp-ink-2); }
+.kp-sec p:last-child { margin-bottom: 0; }
+.kp-sec ul { margin: 0; padding-left: 1.15em; }
+.kp-sec li { margin: 5px 0; color: var(--kp-ink-2); overflow-wrap: anywhere; }
+.kp-sec li::marker { color: var(--o-400); }
+.kp-sec summary { padding-block: 6px; cursor: pointer; font-weight: 650; color: var(--o-700); }
+.kp-sec summary:hover { color: var(--o-600); }
+.kp-sec details[open] > summary { margin-bottom: 4px; }
+.kp-sec details p { padding-left: 2px; }
+.kp-sec a { color: var(--o-700); text-decoration: none; }
+.kp-sec a:hover { color: var(--o-600); text-decoration: underline; text-underline-offset: 3px; }
+
+/* 自测题的题干：加一条浅橙底纹，和正文区分 */
+.kp-q {
+  white-space: pre-line;
+  padding: 10px 13px;
+  background: var(--o-50);
+  border: 1px solid var(--o-200);
+  border-radius: 9px;
+  color: var(--kp-ink);
+}
+
+/* ---------- 中高考真题位（exam-evidence.js 注入的那一块） ---------- */
+.kp { --tblr-border-color: #EFE0CE; }
+.kp-sec h3 {
+  margin: 12px 0 3px; padding-left: 9px;
+  font-size: .96rem; font-weight: 700; color: var(--o-700);
+  border-left: 3px solid var(--o-200);
+}
+.kp-sec h3:first-child { margin-top: 0; }
+.kp .exam-evidence-category + .exam-evidence-category,
+.kp .exam-evidence-topic + .exam-evidence-topic,
+.kp .exam-evidence-rows li { border-top-color: var(--kp-line-2); }
+.kp .exam-evidence-note { color: var(--kp-ink-3); }
+/* 类别标题是 <strong>，不是 h3 */
+.kp .exam-evidence-category > strong { display: block; margin-bottom: 2px; color: var(--o-700); font-weight: 700; font-size: .92rem; }
+.kp .exam-evidence-rows a { color: var(--o-700); }
+.kp .exam-evidence-rows a:hover { color: var(--o-600); }
+
+/* ---------- 侧栏：先修 / 后续 ---------- */
+.kp-body > aside .kp-sec {
+  background: #fff;
+  border: 1px solid var(--kp-line);
+  border-radius: 12px;
+  padding: 14px 16px 15px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(120, 70, 20, .03);
+}
+.kp-body > aside .kp-sec:last-child { margin-bottom: 0; }
+.kp-body > aside .kp-sec h2 { font-size: .98rem; }
+.kp-links { list-style: none; margin: 0; padding: 0; }
+.kp-links li + li { margin-top: 11px; padding-top: 11px; border-top: 1px dashed var(--kp-line-2); }
+.kp-links a { font-weight: 650; color: var(--o-700); text-decoration: none; }
+.kp-links a:hover { color: var(--o-600); text-decoration: underline; text-underline-offset: 3px; }
+.kp-reason { display: block; margin-top: 3px; color: var(--kp-ink-3); font-size: .86rem; line-height: 1.55; }
+.kp-plain a::before { content: "→ "; color: var(--o-400); }
+
+/* 题库数量提示条 */
+.kp-practice {
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: var(--o-50);
+  border: 1px dashed var(--o-200);
+  border-radius: 10px;
+  color: var(--kp-ink-2);
+  font-size: .88rem;
+}
+
+/* ---------- 学科索引：学科卡片 ---------- */
+.kp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.kp-cards > li { min-width: 0; }
+.kp-card {
+  position: relative;
+  display: grid; gap: 5px;
+  padding: 15px 17px;
+  background: #fff;
+  border: 1px solid var(--kp-line);
+  border-radius: 12px;
+  color: var(--kp-ink);
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(120, 70, 20, .03);
+  transition: background .15s, border-color .15s, box-shadow .15s, transform .15s;
+}
+.kp-card::before {
+  content: ""; position: absolute; left: 17px; top: 15px;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--o-400);
+  transition: background .15s;
+}
+.kp-card strong { padding-left: 15px; font-size: 1rem; font-weight: 700; }
+.kp-card span { padding-left: 15px; color: var(--kp-ink-3); font-size: .86rem; }
+.kp-card:hover, .kp-card:focus-visible {
+  background: #FFFCF7;
+  border-color: var(--o-400);
+  box-shadow: 0 10px 22px -16px rgba(120, 70, 20, .45);
+  transform: translateY(-1px);
+}
+.kp-card:hover::before, .kp-card:focus-visible::before { background: var(--o-600); }
+.kp-card:focus-visible { outline: 2px solid var(--o-500); outline-offset: 2px; }
+@media (max-width: 500px) { .kp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .kp-card { padding: 12px 13px; } .kp-card::before { left: 13px; top: 13px; } }
+
+/* ---------- 学科页：册次折叠卡 ---------- */
+.kp-volume {
+  background: #fff;
+  border: 1px solid var(--kp-line);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 2px rgba(120, 70, 20, .03);
+  overflow: hidden;
+}
+.kp-volume:last-child { margin-bottom: 0; }
+.kp-volume summary {
+  list-style: none;
+  display: flex; gap: 10px; align-items: center;
+  min-height: 50px;
+  padding: 0 16px 0 18px;
+  cursor: pointer;
+  font-size: 1rem; font-weight: 700; color: var(--kp-ink);
+  background: linear-gradient(180deg, #fff, #FFFBF6);
+}
+.kp-volume summary:hover { background: var(--o-50); color: var(--o-700); }
 .kp-volume summary::-webkit-details-marker { display: none; }
-.kp-volume summary::after { content: ''; flex: none; width: 7px; height: 7px; margin-right: 6px; border-bottom: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg); }
+/* 左侧橙条 + 右侧箭头（标题是裸文本节点，靠 flex-start + 箭头 auto 右靠） */
+.kp-volume summary::before {
+  content: ""; flex: none;
+  width: 3px; height: 18px; border-radius: 2px; background: var(--o-400);
+}
+.kp-volume summary::after {
+  content: ""; flex: none; margin-left: auto;
+  width: 7px; height: 7px; margin-right: 4px;
+  border-bottom: 1.6px solid var(--o-600);
+  border-right: 1.6px solid var(--o-600);
+  transform: rotate(45deg);
+  transition: transform .18s;
+}
+.kp-volume[open] > summary { border-bottom: 1px solid var(--kp-line-2); background: var(--o-50); color: var(--o-700); }
 .kp-volume[open] > summary::after { transform: rotate(225deg); }
-.kp-chapters { border-top: 1px solid var(--line-subtle); padding: 0 0 14px 12px; }
-.kp-chapters h3 { font-size: 1rem; margin: 12px 0 4px; }
-.kp-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(14rem,100%),1fr)); gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
-.kp-grid a { display: block; padding: 5px 0; text-decoration: none; overflow-wrap: anywhere; }
-.kp-grid a:hover, .kp-grid a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
-.kp-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
-.kp-card { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line-subtle); border-radius: 10px; color: inherit; text-decoration: none; }
-.kp-card:hover { border-color: #111; }
-.kp-card span { color: var(--muted); font-size: .88rem; }
-@media (max-width: 500px) { .kp-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; } }
+.kp-chapters { padding: 4px 16px 14px 18px; }
+.kp-chapters h3 {
+  margin: 14px 0 6px;
+  font-size: .95rem; font-weight: 700; color: var(--o-700);
+  padding-left: 9px; border-left: 3px solid var(--o-200);
+}
+.kp-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+  gap: 6px 10px; margin: 0; padding: 0; list-style: none;
+}
+.kp-grid a {
+  display: block; padding: 6px 10px;
+  background: var(--kp-soft);
+  border: 1px solid var(--kp-line-2); border-radius: 8px;
+  color: var(--kp-ink-2); text-decoration: none; font-size: .92rem;
+  overflow-wrap: anywhere;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.kp-grid a:hover, .kp-grid a:focus-visible {
+  background: var(--o-50); border-color: var(--o-200); color: var(--o-700);
+  text-decoration: none;
+}
+.kp-grid a:focus-visible { outline: 2px solid var(--o-500); outline-offset: 1px; }
+
+/* ---------- 打印：只留纸面与文字 ---------- */
+@media print {
+  .kp { --kp-card: #fff; }
+  .kp-heading, .kp > .subpage-head, .kp-card, .kp-body > div > .kp-sec,
+  .kp-body > aside .kp-sec, .kp-volume, .kp-practice {
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+  .kp-body > aside { position: static; }
+  .kp-card:hover, .kp-card:focus-visible { transform: none; }
+}
