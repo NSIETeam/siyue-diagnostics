@@ -49,7 +49,7 @@
 
   function render(record) {
     if (!win.SiyueReport) { fail('报告组件没加载上，请刷新重试。'); return; }
-    win.SiyueReport.render(root, record, { readonly: true });
+    win.SiyueReport.render(root, record, { readonly: true, role: 'parent' });
     root.insertBefore(bar(), root.firstChild);
     var foot = document.createElement('p');
     foot.className = 'share-foot';

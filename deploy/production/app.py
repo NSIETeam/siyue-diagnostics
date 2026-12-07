@@ -583,9 +583,10 @@ SHARE_PAGE = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><m
 <title>学业诊断报告 · 分享</title>
 <link rel="stylesheet" href="/diagnostics/s/-/report.css">
 <link rel="stylesheet" href="/diagnostics/s/-/report-extra.css">
+<link rel="stylesheet" href="/diagnostics/s/-/report-roles.css">
 <link rel="stylesheet" href="/diagnostics/s/-/share.css"></head>
 <body><main class="share" id="rpt-root"><div class="rpt-loading">正在读取诊断报告…</div></main>
-<script src="/diagnostics/s/-/report.js"></script>
+<script src="/diagnostics/s/-/report-roles.js"></script>
 <script src="/diagnostics/s/-/share.js"></script></body></html>"""
 
 def share_route(env, rel, method, head, reply):
@@ -594,7 +595,7 @@ def share_route(env, rel, method, head, reply):
         return None
     rest = rel[2:]
     csp = [("Content-Security-Policy", POLICY)]
-    shared_assets = ("-/share.js", "-/share.css", "-/report.js", "-/report.css", "-/report-extra.css")
+    shared_assets = ("-/share.js", "-/share.css", "-/report.js", "-/report-roles.js", "-/report.css", "-/report-extra.css", "-/report-roles.css")
     if rest in shared_assets:
         if method not in ("GET", "HEAD"):
             return reply(405)
